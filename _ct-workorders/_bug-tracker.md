@@ -3,7 +3,7 @@ schema_version: 1
 schema_kind: index
 id: _bug-tracker
 index_kind: bugs
-generated_at: "2026-12-03T15:35:22+08:00"
+generated_at: "2026-12-03T16:44:01+08:00"
 generator: control-tower-sync
 source_globs:
   - _ct-workorders/BUG-*.md
@@ -13,9 +13,9 @@ total: 17
 breakdown:
   OPEN: 0
   FIXING: 0
-  FIXED: 2
+  FIXED: 0
   VERIFY: 0
-  CLOSED: 15
+  CLOSED: 17
   WONTFIX: 0
 ---
 
@@ -25,7 +25,7 @@ breakdown:
 > 已歸檔單據（BUG-001~003）見 `_archive/bugs/`；不計入本索引。
 
 ## 統計
-- Open: 0 | Fixing: 0 | Fixed: 2 | Verify: 0 | Closed: 15 | Won't Fix: 0 | **Total: 17**
+- Open: 0 | Fixing: 0 | Fixed: 0 | Verify: 0 | Closed: 17 | Won't Fix: 0 | **Total: 17**
 
 ## Open
 
@@ -53,6 +53,8 @@ breakdown:
 
 | ID | 標題 | 嚴重度 | 關閉時間 | 連結 |
 |----|------|--------|---------|------|
+| BUG-017 | Copilot cannot read the gh token on Windows | 🟡 Medium | 2026-12-03T16:44:01+08:00 | [BUG-017-copilot-windows-gh-token.md](BUG-017-copilot-windows-gh-token.md) |
+| BUG-020 | Host log redaction misses cloudaicompanionProject (Google project ID) | 🟢 Low | 2026-12-03T16:44:01+08:00 | [BUG-020-redact-cloudaicompanion-project.md](BUG-020-redact-cloudaicompanion-project.md) |
 | BUG-004 | App allows multiple running instances | 🟡 Medium | 2026-10-15T11:41:34+08:00 | [BUG-004-multiple-instances-allowed.md](BUG-004-multiple-instances-allowed.md) |
 | BUG-005 | In-app changelog reads upstream releases instead of fork | 🟡 Medium | 2026-10-15T12:24:49+08:00 | [BUG-005-changelog-reads-upstream-releases.md](BUG-005-changelog-reads-upstream-releases.md) |
 | BUG-006 | Usage Trend and ccusage history do not render on Windows | 🟡 Medium | 2026-10-15T16:28:34+08:00 | [BUG-006-usage-trend-ccusage-runner-windows.md](BUG-006-usage-trend-ccusage-runner-windows.md) |

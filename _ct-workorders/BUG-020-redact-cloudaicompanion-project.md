@@ -3,10 +3,12 @@ schema_version: 1
 schema_kind: bug
 id: BUG-020
 title: Host log redaction misses cloudaicompanionProject (Google project ID)
-status: FIXED
+status: CLOSED
 severity: Low
 created_at: "2026-12-03T15:24:41+08:00"
-updated_at: "2026-12-03T15:35:22+08:00"
+updated_at: "2026-12-03T16:44:01+08:00"
+closed_at: "2026-12-03T16:44:01+08:00"
+closed_reason: "fixed in v0.6.33 (T0076); log check PASS in T0077 smoke; user install verified (A-2, D132)"
 related_workorder: T0076
 target_version: "0.6.33"
 affects_files:
@@ -36,3 +38,4 @@ host 只記回應前 500 字，T0075 實機 log 沒出現該鍵；但回應變�
 OPEN（2026-12-03，D126）
 FIXING（2026-12-03，D127）：T0076，排入 PLAN-008（v0.6.33）。
 FIXED（2026-12-03，D128）：T0076 commit `540e8afe`；字串與物件形狀都遮，`currentTier.id` 不誤遮；補 OAuth token 鍵測試；cargo 176 passed。待 v0.6.33 安裝實測 → CLOSED。
+CLOSED（2026-12-03，D132）：已進 `v0.6.33` 交付版；T0077 log 檢查 PASS（project ID 雜湊比對 0 命中）；使用者安裝實測完成（A-2）。
