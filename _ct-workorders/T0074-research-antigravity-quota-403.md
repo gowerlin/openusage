@@ -3,12 +3,13 @@ schema_version: 1
 schema_kind: workorder
 id: T0074
 title: "Research: Antigravity retrieveUserQuota 403 on Windows (agy token)"
-status: PENDING
+status: IN_PROGRESS
 priority: High
 type: research
 bug_id: null
 created_at: "2026-12-03T14:50:50+08:00"
-updated_at: "2026-12-03T14:50:50+08:00"
+started_at: "2026-12-03T14:52:24+08:00"
+updated_at: "2026-12-03T14:52:24+08:00"
 agent: default
 intervention_type: context-dependent
 worker_question_timeout: 30
