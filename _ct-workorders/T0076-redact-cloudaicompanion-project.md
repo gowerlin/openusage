@@ -3,13 +3,14 @@ schema_version: 1
 schema_kind: workorder
 id: T0076
 title: "Redact cloudaicompanionProject in host log body (BUG-020)"
-status: PENDING
+status: IN_PROGRESS
 priority: Medium
 type: bugfix
 plan_id: PLAN-008
 bug_id: BUG-020
 created_at: "2026-12-03T15:30:58+08:00"
-updated_at: "2026-12-03T15:30:58+08:00"
+started_at: "2026-12-03T15:33:00+08:00"
+updated_at: "2026-12-03T15:33:00+08:00"
 agent: default
 intervention_type: fire-and-forget
 worker_question_timeout: 30
