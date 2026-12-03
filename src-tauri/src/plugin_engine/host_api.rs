@@ -2701,6 +2701,25 @@ pub fn patch_ccusage_wrapper(ctx: &rquickjs::Ctx<'_>) -> rquickjs::Result<()> {
     )
 }
 
+// Windows: read-only, allowlisted targets via CredReadW (keychain_windows.rs).
+#[cfg(windows)]
+#[path = "keychain_windows.rs"]
+mod keychain_windows;
+
+#[cfg(windows)]
+use keychain_windows::read_for_plugin as read_generic_password_off_macos;
+
+#[cfg(not(windows))]
+fn read_generic_password_off_macos(
+    ctx: &Ctx<'_>,
+    _plugin_id: &str,
+    _service: &str,
+    _account: Option<&str>,
+) -> rquickjs::Result<String> {
+    let message = unsupported_host_api_message("ctx.host.keychain", "macOS");
+    Err(Exception::throw_message(ctx, &message))
+}
+
 fn inject_keychain<'js>(
     ctx: &Ctx<'js>,
     host: &Object<'js>,
@@ -2717,10 +2736,6 @@ fn inject_keychain<'js>(
                   service: String,
                   account_args: Rest<Option<String>>|
                   -> rquickjs::Result<String> {
-                if !cfg!(target_os = "macos") {
-                    let message = unsupported_host_api_message("ctx.host.keychain", "macOS");
-                    return Err(Exception::throw_message(&ctx_inner, &message));
-                }
                 let account = account_args
                     .0
                     .into_iter()
@@ -2734,6 +2749,14 @@ fn inject_keychain<'js>(
                             Some(trimmed.to_string())
                         }
                     });
+                if !cfg!(target_os = "macos") {
+                    return read_generic_password_off_macos(
+                        &ctx_inner,
+                        &pid_read,
+                        &service,
+                        account.as_deref(),
+                    );
+                }
                 let redacted_account = account.as_ref().map(|value| redact_value(value));
                 if let Some(ref redacted) = redacted_account {
                     log::info!(

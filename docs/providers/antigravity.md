@@ -9,7 +9,7 @@ Antigravity is built on Codeium/Windsurf-derived infrastructure and uses the sam
 - **Vendor:** Google (internal codename "Jetski")
 - **Protocol:** Connect RPC v1 (JSON over HTTP) on local language server
 - **Service:** `exa.language_server_pb.LanguageServerService`
-- **Auth:** CSRF token from app/IDE process args; Google OAuth tokens from SQLite; `agy` token from macOS Keychain
+- **Auth:** CSRF token from app/IDE process args; Google OAuth tokens from SQLite; `agy` token from macOS Keychain or Windows Credential Manager
 - **Quota:** fraction (0.0–1.0, where 1.0 = 100% remaining)
 - **Quota window:** 5 hours
 - **Timestamps:** ISO 8601
@@ -228,6 +228,8 @@ Base URLs tried in order:
 ### agy keychain fallback
 
 `agy` stores its auth in the macOS Keychain under service `gemini`, account `antigravity`. OpenUsage reads that exact account only; it does not use legacy Gemini CLI files.
+
+On Windows, `agy` (go-keyring) stores it in Windows Credential Manager as a generic credential with target `gemini:antigravity`. OpenUsage reads only that target (`CredReadW`, read-only). It is the only Antigravity source on Windows: local language server discovery and SQLite are not supported there, so the panel needs `agy` signed in. OpenUsage does not refresh this token; `agy` keeps it fresh.
 
 For `agy`, OpenUsage calls:
 

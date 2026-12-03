@@ -148,6 +148,11 @@ Upstream `c6e4cb95` (AI Credits + Extra Usage), `8b567aee` (org-level credits).
 
 ## Windows
 
-The keychain host API is macOS-only. On Windows, `gh auth login` stores its token in Windows
-Credential Manager, which the plugin cannot read, so the panel shows "Not logged in" unless a
-token exists in the plugin's `auth.json`.
+On Windows, `gh auth login` stores its token in Windows Credential Manager. OpenUsage reads the
+active account's token from the generic credential with target `gh:github.com:` (read-only,
+`CredReadW`; the same slot `gh` itself reads). Other targets are not read.
+
+- The plugin's own cache (`OpenUsage-copilot`) is not used on Windows; the token is re-read from
+  `gh` each probe and also kept in `auth.json`.
+- gh refreshable credentials (stored only per user, no active slot) are not read; the panel then
+  shows "Not logged in".
