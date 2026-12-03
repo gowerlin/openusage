@@ -9,7 +9,8 @@ type: research
 bug_id: null
 created_at: "2026-12-03T14:50:50+08:00"
 started_at: "2026-12-03T14:52:24+08:00"
-updated_at: "2026-12-03T14:52:24+08:00"
+updated_at: "2026-12-03T14:56:01+08:00"
+tower_question: open
 agent: default
 intervention_type: context-dependent
 worker_question_timeout: 30
@@ -80,13 +81,38 @@ T0073 已讓 Windows host 讀到 agy 權杖（`gemini:antigravity`），`loadCod
 - 權杖、email、project ID 原值不印、不寫檔、不進 log／commit／回報。
 - 不 push、不發行、不送外部（除上述 ≤12 次 Cloud Code 請求）。
 
+## 塔台補充（執行中 #1）
+
+**時間**：2026-12-03T14:53:06+08:00（BMad-Guide 塔台回覆，D1037）
+
+- 調查範圍第 3 項（T0621）**沒有** agy 打 Cloud Code 的 request body 或 metadata：T0621 只對 agy 內嵌 LS（127.0.0.1 兩個 port）送過空 CSRF 的唯讀 RPC
+  （`GetUnleashData` 404、`GetUserStatus`／`GetCommandModelConfigs` 401）。讀 T0621 只需確認這點，metadata 線索請改從上游 Swift、gemini-cli、agy 本機檔案找。
+- T0621 唯一相關線索：agy 1.5.22，`agy.exe` 內有 `ANTIGRAVITY_CSRF_TOKEN`、`ANTIGRAVITY_LS_ADDRESS`、`ResolveCsrfTokensFromEnv` 等識別字（和 client metadata 無直接關係）。
+- 🔴 `ANTIGRAVITY_CSRF_TOKEN` 是權杖：不讀它的值、不印、不帶進任何請求；本單不碰內嵌 LS。
+- 範圍、驗收不變。
+
 ## 回報區
 
 > 以下由 Worker 填寫。
 
+### 待塔台決策
+
+#### Q-1：agy 權杖已過期（實驗第 1 次請求 401），要怎麼拿到新權杖繼續實驗？
+- **提問時間**：2026-12-03T14:56:01+08:00
+- **背景**：認證項目 `gemini:antigravity` 的 `token.expiry` 是 14:54:26（有效 1 小時，上次寫入 13:54:27）；本機沒有 agy 行程，權杖不會自己更新。實驗 E1（`loadCodeAssist` 帶 metadata＋hub UA）在 14:55 送出 → 401 `UNAUTHENTICATED`，腳本隨即停止。已用 1／12 次。
+- **選項**：
+  - A. 請使用者開一下 agy（例如啟動 `agy` 互動畫面後直接退出），讓 agy 自己更新認證項目；回覆後 1 小時內我跑剩下的實驗（≤ 10 次）。不動帳號狀態，Worker 不碰 agy。
+  - B. Worker 用認證項目內的 `refresh_token` 向 Google OAuth 換新 access token（只在記憶體、不回寫認證項目）。超出本單「只送 ≤12 次 Cloud Code 請求」的外部範圍，且需用 agy 的 OAuth client 常數。
+  - C. 不再實驗，以現有證據（上游 Swift 原始碼與 commit 說明、gemini-cli、agy 執行檔字串）結案，根因判定標「推論」。
+  - 其他。
+- **建議**：A。理由：最貼近真實流程、零範圍擴張；B 越界，C 會讓根因停在推論。
+- **影響**：A／B 可把「metadata／UA／project／`retrieveUserQuotaSummary`」各因素用狀態碼驗證；C 只能給推論等級結論。
+- **是否阻塞**：阻塞實驗步驟；其餘文件調查已完成，不阻塞撰寫。
+
 ### 完成狀態
 
 ### 互動紀錄
+- [14:54] 📥 塔台補充（執行中 #1）於〈調查中（跨 session 訊息提示）〉讀到 → T0621 只確認無 Cloud Code body；metadata 線索改查上游 Swift、gemini-cli、agy 本機檔；不讀 `ANTIGRAVITY_CSRF_TOKEN`、不碰內嵌 LS
 
 ### 調查結論
 
