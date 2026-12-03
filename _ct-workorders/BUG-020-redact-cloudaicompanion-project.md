@@ -1,0 +1,36 @@
+---
+schema_version: 1
+schema_kind: bug
+id: BUG-020
+title: Host log redaction misses cloudaicompanionProject (Google project ID)
+status: OPEN
+severity: Low
+created_at: "2026-12-03T15:24:41+08:00"
+updated_at: "2026-12-03T15:24:41+08:00"
+related_workorder: null
+target_version: "next release"
+affects_files:
+  - src-tauri/src/plugin_engine/host_api.rs
+depends_on: []
+---
+
+# BUG-020 Host Log Redaction Misses cloudaicompanionProject
+
+## 問題描述（T0075 redaction 稽核發現，既有）
+
+`loadCodeAssist` 回應的 `cloudaicompanionProject`（Google Cloud project ID）不在 `host_api.rs` `redact_body` 的鍵清單。
+host 只記回應前 500 字，T0075 實機 log 沒出現該鍵；但回應變長或欄位順序不同時可能露出。
+另：`redact_body` 對 `access_token`／`refresh_token` 鍵沒有專門的 Rust 測試（目前靠 JWT、api key 規則間接涵蓋）。
+
+非 T0075 造成（T0075 未改 host）。
+
+## 驗收條件
+
+- [ ] `redact_body` 遮蔽 `cloudaicompanionProject`（含巢狀物件形式），補 Rust 測試。
+- [ ] 補 `access_token`／`refresh_token` 鍵的遮蔽測試。
+- [ ] 其他外掛的 redaction 測試不退步（`cargo test`）。
+
+## 回報區
+
+### 修復狀態
+OPEN（2026-12-03，D126）

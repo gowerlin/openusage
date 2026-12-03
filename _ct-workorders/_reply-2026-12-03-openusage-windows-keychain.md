@@ -43,6 +43,15 @@ HANDOVER § 4 的第一步 gate（`loadCodeAssist` 不是 200 就停下回報）
 使用者選 **A**：只讀白名單 `gemini:antigravity`＋gh 的 target，併解 BUG-017。copilot 驗收改為「已 `gh auth login` 時顯示用量、未登入時與現在相同」；
 claude、codex、cursor、factory 在 Windows 照舊 unsupported，行為不變。BMad-Guide 塔台已同意以 U-1 為準（BMad-Guide D1036）。
 
+## 結果（2026-12-03，openusage D126）
+
+- T0073（`37648682`）：Windows 只讀白名單 CredReadW（`gemini:antigravity`、`gh:github.com:`），BUG-017 一併修好。
+- T0074（研究）：403 根因是外掛 agy 路徑送 UA `agy`，Cloud Code 判 `UNSUPPORTED_CLIENT`；改 Antigravity hub UA 即 200。
+- T0075（`c6a9761a`）：hub UA、403 reason 分辨、agy 權杖記憶體內換新、額度改 `retrieveUserQuotaSummary`。
+  Windows release exe 實機：Antigravity 顯示 plan Google AI Pro 與 4 條線（Session、Weekly、Claude、Claude Weekly）；claude／copilot／codex 回歸不變。
+- 與原驗收差異：依 openusage 使用者 U-4（D124），顯示改為 summary 額度線（5 小時＋每週），不是原稿的 Gemini Pro／Gemini Flash／Claude 三條線（IDE／LS 路徑仍是三條線）。
+- 未 push、未發行；發行與安裝實測由 openusage 使用者另行決定。
+
 ## 後續
 
 T0073 收單後通知 BMad-Guide 塔台結果（PASS／BLOCKED 與證據摘要，不含權杖）。

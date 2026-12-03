@@ -6,6 +6,8 @@
 
 | ID | 日期 | 決策 | 相關工單 |
 |----|------|------|---------|
+| D126 | 2026-12-03 | 接受 T0075 DONE，HANDOVER 目標達成；登記 BUG-020 | T0075 |
+| D125 | 2026-12-03 | U-5：同意 T0075 暫停常駐 OpenUsage 做實機 smoke | T0075 |
 | D124 | 2026-12-03 | U-4：T0075 除 UA 修正外，403 訊息、權杖換新、QuotaSummary 一起做 | T0075 |
 | D123 | 2026-12-03 | 接受 T0074：根因是 agy UA 被判 UNSUPPORTED_CLIENT，開實作單 T0075 | T0074、T0075 |
 | D122 | 2026-12-03 | A-1 完成：使用者已開 agy 更新權杖 | T0074 |
@@ -18,6 +20,27 @@
 ---
 
 ## 詳細紀錄（倒序）
+
+### D126 2026-12-03 — 接受 T0075，HANDOVER 目標達成，登記 BUG-020
+
+- **背景**：T0075 回 DONE（`c6a9761a`）。UA、A（403 reason）、B（記憶體 refresh）、C（QuotaSummary）全做；vitest 1271、build PASS；Windows release exe 實機 antigravity 200，plan Google AI Pro，4 條線（Session 5h、Weekly 7d、Claude 5h、Claude Weekly 7d）；B 以記憶體 refresh 實測替代（OAuth client 常數與上游 Swift 相同）；copilot／claude／codex 回歸不變。Worker 稽核發現 host `redact_body` 未遮 `cloudaicompanionProject`（既有）。
+- **選項**：
+  - [A] 接受 DONE；既有 redaction 缺口登記 BUG；外掛錯誤 i18n、Argon Weekly 不開單
+  - [B] Renew T0075 一併修 host redaction（超出本單「不改 host」）
+- **決定**：選 A（yolo 塔台自主）。T0075 範圍內全 PASS；host 改動另開單較乾淨。i18n 屬跨外掛功能、Argon 無回應證據，依 AGENTS.md 不預做。
+- **影響**：T0075 DONE；BUG-020 OPEN（Low）；通知 BMad-Guide 把 HANDOVER 改 RESOLVED（顯示依 U-4 為 summary 線，不是原交接三條線）。發行與安裝實測另行決定。
+- **相關工單**：T0075、BUG-020
+
+### D125 2026-12-03 — U-5：同意 T0075 暫停常駐 OpenUsage 做實機 smoke
+
+- **背景**：T0075 Q-1（BAT 通道）：實機 smoke 需停使用者常駐 OpenUsage（佔 :6736 與 single-instance）；程序同 T0073（D119）。工單規定不沿用 T0073 的同意，塔台升級給使用者。
+- **選項**：
+  - [A] 可以，照 Worker 列的程序（推薦）
+  - [B] 不行，實機 gate 記未驗，T0075 以 PARTIAL 收
+  - [放棄] 停下等新方向
+- **決定**：使用者選 A（U-5：A）。BAT `--answer` exit 0（`--choice 1`），不寫工單答覆行；要求 agy 權杖 16:05 前完成實機。
+- **影響**：T0075 可完成實機 gate；常駐 app 短暫中斷。
+- **相關工單**：T0075
 
 ### D124 2026-12-03 — U-4：T0075 範圍含 403 訊息、權杖換新、QuotaSummary
 
