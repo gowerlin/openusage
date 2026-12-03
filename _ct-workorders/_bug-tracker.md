@@ -41,8 +41,6 @@ breakdown:
 
 | ID | 標題 | 嚴重度 | 修復時間 | 連結 |
 |----|------|--------|---------|------|
-| BUG-020 | Host log redaction misses cloudaicompanionProject (Google project ID) | 🟢 Low | 2026-12-03T15:35:22+08:00 | [BUG-020-redact-cloudaicompanion-project.md](BUG-020-redact-cloudaicompanion-project.md) |
-| BUG-017 | Copilot cannot read the gh token on Windows | 🟡 Medium | 2026-12-03T14:50:50+08:00 | [BUG-017-copilot-windows-gh-token.md](BUG-017-copilot-windows-gh-token.md) |
 
 ## Verify
 
