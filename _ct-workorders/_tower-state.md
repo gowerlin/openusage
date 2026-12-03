@@ -4,17 +4,17 @@ summary_version: 1
 bat_contract: 2
 ct_version: "6.5.2"
 inbox_features: ["recommended", "dismiss", "multi", "menu"]
-updated_at: "2026-12-03T14:50:50+0800"
+updated_at: "2026-12-03T15:09:54+0800"
 session: "2026-12-03 14:10 塔台 session（CT v6.5.2）"
 next_ids:
-  workorder: "T0075"
-  decision: "D121"
+  workorder: "T0076"
+  decision: "D125"
   bug: "BUG-020"
   plan: "PLAN-008"
-  user: "U-3"
-  action: "A-1"
+  user: "U-5"
+  action: "A-2"
 todo:
-  - "T0074（Antigravity quota 403 研究）收單後決定實作單；三條線完成後通知 BMad-Guide · Tower 改 RESOLVED"
+  - "T0075（agy UA＋403 訊息＋權杖換新＋QuotaSummary）收單後通知 BMad-Guide · Tower：顯示改為 summary 額度線（驗收與原交接三條線不同，依 U-4）"
   - "BUG-017 FIXED：下次發行後請使用者安裝實測再 CLOSED"
   - "*archive：T0032–T0072 與已結 BUG／PLAN 已滿 7 天"
   - "觀察：ubuntu-latest 遷移 Ubuntu 26 對 CI 的影響"
@@ -137,12 +137,12 @@ todo:
 
 | 類型 | 最大編號 |
 |------|---------|
-| 工單 | T0074 |
+| 工單 | T0075 |
 | BUG | BUG-019 |
 | PLAN | PLAN-007 |
-| 決策 | D120 |
-| 待你決定（最大編號） | U-2 |
-| 待你執行（最大編號） | — |
+| 決策 | D124 |
+| 待你決定（最大編號） | U-4 |
+| 待你執行（最大編號） | A-1 |
 
 只記用過的最大編號；未決清單只在 frontmatter（〈契約 v2 欄位〉）
 
@@ -210,7 +210,8 @@ todo:
 | Windows smoke 0.6.32 | PLAN-007 / T0070 | ✅ DONE | 無 | 全 PASS |
 | Release v0.6.32 | PLAN-007 / T0071 | ✅ DONE | 無 | run `38729631935`；Latest |
 | Windows keychain CredReadW（BMad-Guide HANDOVER） | T0073 | ✅ DONE | 三條線 FAIL（quota 403，屬外掛協定） | `37648682`；剩餘由 T0074 接手（D120） |
-| Antigravity quota 403 研究 | T0074 | 🔄 派發 | 無 | 結論後開實作單 |
+| Antigravity quota 403 研究 | T0074 | ✅ DONE | 無 | 根因 agy UA → UNSUPPORTED_CLIENT（D123） |
+| Antigravity agy UA＋403＋refresh＋summary | T0075 | 🔄 派發 | 無 | U-4：A、B、C（D124） |
 | Release v0.6.27 | T0036 | ✅ DONE | 無 | run `38679801301`；release verified |
 | Release v0.6.26 | T0033 | ✅ DONE | 無 | run `38675818087`；release verified |
 
@@ -338,6 +339,10 @@ todo:
 - D118：U-1：A → T0073 採只讀白名單（`gemini:antigravity`＋gh 的 target），併解 BUG-017（FIXING）；其他外掛 Windows 照舊 unsupported。自 D117 起詳細紀錄寫在 `_decision-log.md`。
 - D119：[提問] T0073 Q-1（BAT 通道 `q-ce111808-…`）升級給使用者 U-2 → 使用者選 A：同意暫停常駐 OpenUsage 做實機 smoke（不控滑鼠、:6736 API、設定備份還原、重啟）。`--answer` exit 0。
 - D120：T0073 回 PARTIAL（`37648682`）：host 白名單讀取、BUG-017、回歸、log PASS；Antigravity 三條線 FAIL（`retrieveUserQuota` 403 `SUBSCRIPTION_REQUIRED`，`loadCodeAssist` 無 tier／project、`UNSUPPORTED_CLIENT`）。判定屬外掛協定，不在 host 範圍 → T0073 收尾補記改 DONE、BUG-017 FIXED，開研究單 T0074（只讀＋≤12 次只記狀態碼的請求，禁止 onboard 等寫入端點）並 yolo 派發。
+- D121：[提問] T0074 Q-1（BAT `q-ce111808-acb2…`）：agy 權杖 1 小時效期已過（第 1 次實驗 401）→ 升級 U-3，使用者選 A：自己開 agy 更新權杖（A-1）；Worker 只讀 expiry 等待（每 30 秒、最多 20 分鐘），不得用 refresh token。`--answer` exit 0。設計提醒：外掛無 refresh，面板只在 agy 最近 1 小時內執行過才有資料。
+- D122：A-1：完成（2026-12-03 15:06）——使用者已開過 agy 更新權杖；T0074 Worker 依 D121 讀 expiry 後續跑實驗。
+- D123：接受 T0074 DONE（`ef44e288`，只改工單檔）。根因 A：agy 路徑 UA `agy` 被 Cloud Code 判 `UNSUPPORTED_CLIENT` → `retrieveUserQuota` 403；hub UA 下 `{}` 即 200（E3／E11），帳號 Google AI Pro。實驗 12／12、無秘密外流。實作單 T0075 必做 UA 修正；殘留三項（403 訊息、權杖 refresh、QuotaSummary）交使用者 U-4。
+- D124：U-4：A、B、C → T0075 範圍＝UA 修正＋403 reason 分辨（外掛端，不改 host `isAuthStatus`）＋agy 權杖記憶體 refresh（只用 repo／上游公開的 client 常數，不得擷取 agy.exe 內的 secret；不行就 B PARTIAL）＋agy 路徑改 `retrieveUserQuotaSummary`（對照上游 mapper）。顯示由原交接「三條線」改為 summary 額度線，收單時告知 BMad-Guide。
 
 ---
 

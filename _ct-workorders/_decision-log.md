@@ -6,6 +6,10 @@
 
 | ID | 日期 | 決策 | 相關工單 |
 |----|------|------|---------|
+| D124 | 2026-12-03 | U-4：T0075 除 UA 修正外，403 訊息、權杖換新、QuotaSummary 一起做 | T0075 |
+| D123 | 2026-12-03 | 接受 T0074：根因是 agy UA 被判 UNSUPPORTED_CLIENT，開實作單 T0075 | T0074、T0075 |
+| D122 | 2026-12-03 | A-1 完成：使用者已開 agy 更新權杖 | T0074 |
+| D121 | 2026-12-03 | U-3：T0074 實驗權杖過期，使用者自己開 agy 更新，不用 refresh token | T0074 |
 | D120 | 2026-12-03 | T0073 PARTIAL 收尾為 DONE、BUG-017 FIXED，Antigravity quota 403 開研究單 T0074 | T0073、T0074 |
 | D119 | 2026-12-03 | U-2：同意 T0073 暫停常駐 OpenUsage 做實機 smoke | T0073 |
 | D118 | 2026-12-03 | U-1：T0073 Windows 認證管理員讀取採只讀白名單（gemini:antigravity＋gh），併解 BUG-017 | T0073 |
@@ -14,6 +18,49 @@
 ---
 
 ## 詳細紀錄（倒序）
+
+### D124 2026-12-03 — U-4：T0075 範圍含 403 訊息、權杖換新、QuotaSummary
+
+- **背景**：T0074 根因確定（agy UA）。UA 修正必做；Worker 另列三項殘留：403 被當登入失敗、agy 權杖 1 小時且外掛無 refresh、額度只用 `retrieveUserQuota`（上游已改 summary）。
+- **選項**（可複選）：
+  - [A] 403 訊息分辨（推薦）
+  - [B] agy 權杖過期時在記憶體用 refresh token 換新，不回寫
+  - [C] 額度改用 `retrieveUserQuotaSummary`（5h＋weekly）
+- **決定**：使用者選 A、B、C（U-4：A、B、C）。塔台加界線：A 在外掛端做、不改 host；B 只用 repo／上游公開的 OAuth client 常數，不得從二進位擷取 secret，做不到就 B 回 PARTIAL；C 對照上游 Swift mapper，LS／資料庫路徑不動。
+- **影響**：建 T0075 並派發；Antigravity 顯示由原交接「Gemini Pro／Flash／Claude 三條線」改為 summary 額度線，需告知 BMad-Guide 塔台；實機停常駐 app 需重新取得同意。
+- **相關工單**：T0075
+
+### D123 2026-12-03 — 接受 T0074：agy UA 是 403 根因，開 T0075
+
+- **背景**：T0074 研究（`ef44e288`）。12 次實驗：同權杖下 UA `agy` → `loadCodeAssist` 只回 `allowedTiers`＋`UNSUPPORTED_CLIENT`、`retrieveUserQuota` 403；UA `antigravity/hub/2.24.0 (aidev_client; os_type=windows; arch=amd64)` → body `{}` 也 200，有 tier、project、buckets。metadata 與 project 不是關鍵。上游 Swift commit `9e6d3623`／`e1ffa571` 同樣改法。帳號 `paidTier` Google AI Pro。
+- **選項**：
+  - [A] 接受 DONE，開小實作單只改 agy 路徑 UA＋測試＋實機
+  - [B] Renew 再研究（例：逐段拆 UA）
+- **決定**：選 A（yolo 塔台自主）。證據足夠且與上游一致；逐段拆 UA 無必要。殘留三項（403 誤顯示成登入、權杖 1 小時無 refresh、額度改 QuotaSummary）是範圍選擇，交使用者 U-4。
+- **影響**：T0074 DONE；建 T0075（範圍依 U-4）。
+- **相關工單**：T0074、T0075
+
+### D122 2026-12-03 — A-1 完成：使用者已開 agy 更新權杖
+
+- **背景**：D121 後新增 A-1，請使用者開一下 agy，讓 `gemini:antigravity` 的權杖更新，T0074 才能繼續實驗。
+- **選項**：
+  - [A] 完成
+  - [B] 失敗（附說明）／略過
+- **決定**：使用者回「A-1：完成」（15:06）。
+- **影響**：A-1 移除；T0074 Worker 依 D121 讀到新 expiry 後跑剩下實驗（≤11 次）。
+- **相關工單**：T0074
+
+### D121 2026-12-03 — U-3：T0074 實驗權杖過期，使用者開 agy 更新
+
+- **背景**：T0074 Q-1（BAT 通道）：`gemini:antigravity` 的權杖效期 1 小時，14:54 過期；第 1 次實驗（`loadCodeAssist`）回 401，已用 1／12 次。本機沒有 agy 行程，權杖不會自己更新。
+- **選項**：
+  - [A] 使用者開一下 agy 讓它更新認證項目，Worker 1 小時內跑完剩下實驗（推薦）
+  - [B] Worker 用 refresh token 向 Google OAuth 換新權杖（只在記憶體；超出本單範圍）
+  - [C] 不再實驗，以原始碼證據結案，根因標推論
+  - [放棄] 停下等新方向
+- **決定**：使用者選 A（U-3：A）。Worker 只讀 `token.expiry`，每 30 秒檢查、最多等 20 分鐘；等不到照 C 結案。不得使用 refresh token。BAT `--answer` exit 0。
+- **影響**：新增 A-1（使用者開 agy）。設計提醒：外掛沒有 refresh 路徑，日後 Antigravity 面板只在 agy 最近 1 小時內執行過時有資料，實作單要把這點寫進文件或另行決定。
+- **相關工單**：T0074
 
 ### D120 2026-12-03 — T0073 收單：host 部分 DONE，Antigravity quota 403 轉研究單 T0074
 
