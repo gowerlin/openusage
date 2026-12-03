@@ -11,6 +11,7 @@ bug_id: null
 created_at: "2026-12-03T15:30:58+08:00"
 updated_at: "2026-12-03T15:36:27+08:00"
 started_at: "2026-12-03T15:36:27+08:00"
+tower_question: open
 agent: default
 intervention_type: fire-and-forget
 worker_question_timeout: 30
@@ -47,6 +48,20 @@ affects_files:
 ## 回報區
 
 > 以下由 Worker 填寫。
+
+### 待塔台決策
+
+#### Q-1：實機 smoke 要停使用者常駐的 OpenUsage（pid 21032，0.6.32）並控制滑鼠／鍵盤約 30 分鐘，可以嗎？
+- **提問時間**：2026-12-03T15:37:05+08:00
+- **背景**：NSIS 建置中（HEAD `ce4d591d`，含 T0073／T0075／T0076）。agy 權杖 `token.expiry` = 16:05:31（現在有效）。回歸項目（點外收起、tray 右鍵、Token 戰情室、i18n）要真實滑鼠；面板讀值與截圖要 UIA。
+- **選項**：
+  - A. 可以：備份 `settings.json`（SHA256 `44D59E22…`）→ 暫時移出 `plugins.disabled` 的 copilot、`logLevel=info` → 停常駐 app → 跑 7-Zip 解出的 exe → 先做回歸（約 15:50–16:05）→ **16:06 權杖過期後**再做 Antigravity（正好實機驗記憶體換新，並比對 expiry 未寫回）→ 停測試 exe → 還原 `settings.json`（SHA 比對）→ 以安裝目錄為 cwd 重啟常駐 app。期間會暫時最小化擋住桌面的視窗並還原；不改 registry、不跑 installer、不動剪貼簿。
+  - B. 只停 app、不控滑鼠：Antigravity／Copilot／BUG-020／`mock` 404／單一執行個體用 :6736＋UIA 做；點外收起、tray 右鍵、Token 戰情室記「未驗」→ PARTIAL。
+  - C. 都不行：只交 NSIS＋解出檢查 → PARTIAL。
+  - 其他。
+- **建議**：A。理由：工單要求的回歸大半需要滑鼠；排在 16:06 後可把「換新未實機」變成實機驗證。
+- **影響**：A 全部 gate 可跑；B／C 部分 gate 未驗。
+- **是否阻塞**：阻塞實機 smoke；NSIS 建置與解出檢查不阻塞。
 
 ### 完成狀態
 
