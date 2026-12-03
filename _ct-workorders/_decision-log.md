@@ -6,6 +6,7 @@
 
 | ID | 日期 | 決策 | 相關工單 |
 |----|------|------|---------|
+| D131 | 2026-12-03 | 接受 T0078，v0.6.33 發行複驗通過，PLAN-008 DONE | T0078 |
 | D130 | 2026-12-03 | 接受 T0077 smoke 全 PASS，派發 T0078 發行 v0.6.33 | T0077、T0078 |
 | D129 | 2026-12-03 | U-6：同意 T0077 停常駐 app 並控滑鼠約 30 分鐘 | T0077 |
 | D128 | 2026-12-03 | 接受 T0076，BUG-020 FIXED，派發 T0077 | T0076、T0077 |
@@ -24,6 +25,16 @@
 ---
 
 ## 詳細紀錄（倒序）
+
+### D131 2026-12-03 — 接受 T0078，v0.6.33 發行，PLAN-008 DONE
+
+- **背景**：T0078 回 DONE：bump `5496fd68`、annotated tag `v0.6.33`、`git push origin main`（`3ba3f197..5496fd68`）與單一 tag；Publish run `47064405104` success、無 Node 20 annotation；繁中發行說明 body 與 API 一致；push 前隱私掃描 PASS。
+- **選項**：
+  - [A] 塔台獨立複驗後接受，PLAN-008 DONE，安裝實測交使用者
+  - [B] 發現不符時退回
+- **決定**：選 A。塔台 `gh -R gowerlin/openusage` 複驗：release 非 draft／非 pre、Latest、3 assets、目標 `5496fd68`；線上 `latest.json` 0.6.33、兩個 Windows 平台網址指向 fork；fork tag 18 → 20 行，只多 `v0.6.33`（與 `^{}`）。
+- **影響**：PLAN-008 DONE；A-2（安裝實測）；BUG-017／BUG-020 實測後 CLOSED。本機 T0078 收尾 commit 與塔台 commit 未 push。
+- **相關工單**：T0078、PLAN-008
 
 ### D130 2026-12-03 — 接受 T0077 smoke 全 PASS，派發 T0078
 

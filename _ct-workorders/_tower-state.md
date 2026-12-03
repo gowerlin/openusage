@@ -4,20 +4,25 @@ summary_version: 1
 bat_contract: 2
 ct_version: "6.5.2"
 inbox_features: ["recommended", "dismiss", "multi", "menu"]
-updated_at: "2026-12-03T16:09:42+0800"
+updated_at: "2026-12-03T16:25:16+0800"
 session: "2026-12-03 14:10 塔台 session（CT v6.5.2）"
 next_ids:
   workorder: "T0079"
-  decision: "D131"
+  decision: "D132"
   bug: "BUG-021"
   plan: "PLAN-009"
   user: "U-7"
-  action: "A-2"
+  action: "A-3"
 todo:
-  - "PLAN-008 v0.6.33 串接：T0076（BUG-020）→ T0077（smoke）→ T0078（發行）；FAIL 停下問使用者"
-  - "v0.6.33 發行後請使用者安裝實測 Antigravity／Copilot → BUG-017／BUG-020 CLOSED"
+  - "本機 main 領先 origin 的塔台／T0078 收尾 commit 未 push（只含 _ct-workorders），待使用者決定"
   - "*archive：T0032–T0072 與已結 BUG／PLAN 已滿 7 天"
   - "觀察：ubuntu-latest 遷移 Ubuntu 26 對 CI 的影響"
+user_actions:
+  - id: "A-2"
+    title: "安裝 v0.6.33，實測 Antigravity（agy 登入）與 Copilot（gh 登入）面板有資料"
+    ref: "PLAN-008"
+    kind: "verify"
+    created_at: "2026-12-03T16:25:16+08:00"
 ---
 # 塔台狀態快照 _tower-state.md
 
@@ -36,7 +41,7 @@ todo:
 9. 下次開工待辦：BUG-017（Copilot Windows gh token，需先研究 Credential Manager host API）；`ubuntu-latest` 10/19 遷移 Ubuntu 26（觀察）；`*archive`（T0032 起完成滿 7 天後，約 2026-10-22）。
 10. ✅ 2026-12-03：T0040、T0062 依 R-G003 補〈塔台收尾補記〉，PARTIAL → DONE（剩餘已由 T0042–T0044、T0067／T0068 完成）。
 11. ✅ 2026-12-03 BMad-Guide HANDOVER（Windows Antigravity）完成：T0073（`37648682`，host CredReadW＋BUG-017）→ T0074（根因 agy UA）→ T0075（`c6a9761a`，UA＋403＋refresh＋summary）；已通知對方 RESOLVED（D126）。未發行、未 push。
-12. PLAN-008（v0.6.33，D127）：T0076 BUG-020 → T0077 smoke → T0078 發行（push main＋單一 tag `v0.6.33`）；串接，FAIL 停下問使用者。
+12. ✅ PLAN-008 DONE：`v0.6.33` 已發行（run `47064405104`，Latest，塔台獨立複驗，D131）。待使用者安裝實測（A-2）→ BUG-017／BUG-020 CLOSED。
 
 ### 近期完成摘要
 - 2026-05-23：Control Tower v5.0.1 首次啟動，建立 `_ct-workorders/` 與本狀態快照。
@@ -141,9 +146,9 @@ todo:
 | 工單 | T0078 |
 | BUG | BUG-020 |
 | PLAN | PLAN-008 |
-| 決策 | D130 |
+| 決策 | D131 |
 | 待你決定（最大編號） | U-6 |
-| 待你執行（最大編號） | A-1 |
+| 待你執行（最大編號） | A-2 |
 
 只記用過的最大編號；未決清單只在 frontmatter（〈契約 v2 欄位〉）
 
@@ -215,7 +220,7 @@ todo:
 | Antigravity agy UA＋403＋refresh＋summary | T0075 | ✅ DONE | 無 | `c6a9761a`；實機 4 條 summary 線（D126） |
 | Host redaction 補 project ID | BUG-020 / T0076 | ✅ DONE | 無 | `540e8afe`；BUG-020 FIXED（D128） |
 | Windows smoke 0.6.33 | PLAN-008 / T0077 | ✅ DONE | 無 | `636ef49e`；全 PASS，換新實機驗到（D130） |
-| Release v0.6.33 | PLAN-008 / T0078 | 🔄 派發 | 無 | push main＋單一 tag（D127） |
+| Release v0.6.33 | PLAN-008 / T0078 | ✅ DONE | 無 | run `47064405104`；Latest（D131） |
 | Release v0.6.27 | T0036 | ✅ DONE | 無 | run `38679801301`；release verified |
 | Release v0.6.26 | T0033 | ✅ DONE | 無 | run `38675818087`；release verified |
 
@@ -353,6 +358,7 @@ todo:
 - D128：接受 T0076 DONE（`540e8afe`，只改 `host_api.rs`）：`cloudaicompanionProject` 字串／物件都遮、`currentTier.id` 不誤遮、補 OAuth token 鍵測試；新測試對舊碼實跑 2 failed；cargo 176 passed。BUG-020 FIXED。依 D127 派發 T0077。
 - D129：[提問] T0077 Q-1（BAT `q-ce111808-f800…`）升級 U-6 → 使用者（選單中斷後以文字回覆）選 A：同意停常駐 app＋控滑鼠鍵盤約 30 分鐘，Antigravity 排在 16:06 權杖過期後實機驗換新。`--answer` exit 0。
 - D130：接受 T0077 DONE（`636ef49e`，無產品 commit）：NSIS（0.6.32 版號，SHA `37FF86F6…`）解出 smoke；Antigravity 4 線＋權杖過期後記憶體換新**實機**（expiry 未寫回）、BUG-017、BUG-020（project ID 雜湊比對 0 命中）、回歸 10 項全 PASS；設定 SHA 還原、常駐 app 重啟、安裝 exe 雜湊不變。塔台目視 2 張截圖無個資。觀察 1：log 中 `access_token` 遮蔽後少收尾引號（無權杖字元外洩）→ 外觀問題，不開單、不擋發行。依 D127 派發 T0078。
+- D131：接受 T0078 DONE；塔台以 `gh -R gowerlin/openusage` 獨立複驗 `v0.6.33`（非 draft／非 pre、Latest、3 assets、`latest.json` 0.6.33 指向 fork、run `47064405104` success @ `5496fd68`、fork tag 只多 `v0.6.33`；push 前隱私掃描 PASS）。PLAN-008 DONE；新增 A-2（使用者安裝實測）。T0078 收尾 commit 與塔台 commit 未 push。
 
 ---
 
