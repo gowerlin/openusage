@@ -10,6 +10,7 @@ bug_id: BUG-017
 created_at: "2026-12-03T14:12:23+08:00"
 updated_at: "2026-12-03T14:15:52+08:00"
 started_at: "2026-12-03T14:15:52+08:00"
+tower_question: open
 agent: default
 intervention_type: fire-and-forget
 worker_question_timeout: 30
@@ -99,6 +100,15 @@ codex、copilot（`OpenUsage-copilot`、`gh:github.com`）、cursor、factory。
 ## 回報區
 
 > 以下由 Worker 填寫。
+
+### 待塔台決策
+
+#### Q-1：實機 smoke 要暫停使用者正在執行的 OpenUsage（pid 23864，佔 :6736 與 single-instance），可以嗎？
+- 提問時間：2026-12-03T14:25:38+0800
+- 選項：[A] 可以：停掉常駐 app → 以 cwd `%TEMP%` 跑 `target/release` exe（附 `resources/`）→ 用 `http://127.0.0.1:6736/v1/usage/<id>` 取 antigravity／copilot／claude／codex／cursor／factory 結果（不控滑鼠）→ 先備份 settings.json（SHA256）、測後還原，並以安裝目錄為 cwd 重啟常駐 app / [B] 不行：實機 gate 記「未驗」，工單以 PARTIAL 收（程式、單元測試、第 1 步 gate 已 PASS） / [C] 其他
+- Worker 建議：[A]，因為不需控滑鼠、只走本機 API，影響僅是常駐 app 停 1～2 分鐘；gh 已以 keyring 登入，BUG-017 也能一併實機驗
+- 影響範圍：驗證 Gate「實機」「BUG-017」「回歸」「log」四項
+- 阻塞：是（實機 gate 起要等答覆；release exe 先在背景建置）
 
 ### 完成狀態
 
