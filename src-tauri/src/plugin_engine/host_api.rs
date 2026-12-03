@@ -416,6 +416,17 @@ fn redact_body(body: &str) -> String {
             .to_string();
     }
 
+    // cloudaicompanionProject may be an object; its "name" is covered by the key list below
+    if let Ok(project_id_re) =
+        regex_lite::Regex::new(r#"("cloudaicompanionProject":\s*\{[^{}]*?"id":\s*")([^"]+)""#)
+    {
+        result = project_id_re
+            .replace_all(&result, |caps: &regex_lite::Captures| {
+                format!("{}{}\"", &caps[1], redact_value(&caps[2]))
+            })
+            .to_string();
+    }
+
     // Redact JSON values for sensitive keys
     let sensitive_keys = [
         "name",
@@ -455,6 +466,7 @@ fn redact_body(body: &str) -> String {
         "login",
         "analytics_tracking_id",
         "organization",
+        "cloudaicompanionProject",
     ];
     for key in sensitive_keys {
         // Match "key": "value" or "key":"value"
@@ -4311,6 +4323,56 @@ mod tests {
             "name should show [REDACTED], got: {}",
             redacted
         );
+    }
+
+    #[test]
+    fn redact_body_redacts_cloudaicompanion_project_string() {
+        let body =
+            r#"{"currentTier":{"id":"free-tier"},"cloudaicompanionProject":"fake-project-000123"}"#;
+        let redacted = redact_body(body);
+        assert!(
+            !redacted.contains("fake-project-000123"),
+            "cloudaicompanionProject should be redacted, got: {}",
+            redacted
+        );
+        assert!(redacted.contains("fake...0123"));
+        assert!(redacted.contains("free-tier"));
+    }
+
+    #[test]
+    fn redact_body_redacts_cloudaicompanion_project_object() {
+        let body = r#"{"cloudaicompanionProject":{"id":"fake-project-000456","name":"Fake Project Name"},"gcpManaged":false}"#;
+        let redacted = redact_body(body);
+        assert!(
+            !redacted.contains("fake-project-000456"),
+            "cloudaicompanionProject.id should be redacted, got: {}",
+            redacted
+        );
+        assert!(
+            !redacted.contains("Fake Project Name"),
+            "cloudaicompanionProject.name should be redacted, got: {}",
+            redacted
+        );
+        assert!(redacted.contains("\"gcpManaged\":false"));
+    }
+
+    #[test]
+    fn redact_body_redacts_oauth_token_keys() {
+        let body = r#"{"access_token":"fake-access-value-000111","refresh_token":"fake-refresh-value-000222","id_token":"fake-id-value-000333","token_type":"Bearer","expires_in":3599}"#;
+        let redacted = redact_body(body);
+        for secret in [
+            "fake-access-value-000111",
+            "fake-refresh-value-000222",
+            "fake-id-value-000333",
+        ] {
+            assert!(
+                !redacted.contains(secret),
+                "{} should be redacted, got: {}",
+                secret,
+                redacted
+            );
+        }
+        assert!(redacted.contains("\"expires_in\":3599"));
     }
 
     #[test]
