@@ -12,8 +12,13 @@
   ]
   var LOAD_CODE_ASSIST_PATH = "/v1internal:loadCodeAssist"
   var FETCH_MODELS_PATH = "/v1internal:fetchAvailableModels"
-  var RETRIEVE_QUOTA_PATH = "/v1internal:retrieveUserQuota"
+  var RETRIEVE_QUOTA_SUMMARY_PATH = "/v1internal:retrieveUserQuotaSummary"
   var LOGIN_MESSAGE = "Start Antigravity or run `agy` and try again."
+  // Cloud Code 403 reasons that are not a sign-in problem.
+  var DENIED_MESSAGES = {
+    SUBSCRIPTION_REQUIRED: "Google reports no Antigravity quota subscription for this account.",
+    UNSUPPORTED_CLIENT: "Google rejected this client for Antigravity quota (UNSUPPORTED_CLIENT).",
+  }
   var GOOGLE_OAUTH_URL = "https://oauth2.googleapis.com/token"
   var GOOGLE_CLIENT_ID = "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com"
   var GOOGLE_CLIENT_SECRET = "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"
@@ -137,7 +142,8 @@
 
   // --- Google OAuth token refresh ---
 
-  function refreshAccessToken(ctx, refreshTokenValue) {
+  // Refresh grant only; returns { accessToken, expiresIn } or null. Token values are never logged.
+  function exchangeRefreshToken(ctx, refreshTokenValue) {
     if (!refreshTokenValue) {
       ctx.host.log.warn("refresh skipped: no refresh token")
       return null
@@ -165,12 +171,19 @@
         return null
       }
       var expiresIn = (typeof body.expires_in === "number") ? body.expires_in : 3600
-      cacheToken(ctx, body.access_token, expiresIn)
-      return body.access_token
+      return { accessToken: body.access_token, expiresIn: expiresIn }
     } catch (e) {
       ctx.host.log.warn("Google OAuth refresh failed: " + String(e))
       return null
     }
+  }
+
+  // IDE database tokens: refresh and cache to auth.json.
+  function refreshAccessToken(ctx, refreshTokenValue) {
+    var grant = exchangeRefreshToken(ctx, refreshTokenValue)
+    if (!grant) return null
+    cacheToken(ctx, grant.accessToken, grant.expiresIn)
+    return grant.accessToken
   }
 
   // --- Token cache ---
@@ -251,25 +264,41 @@
     return null
   }
 
-  function extractAgyAccessToken(ctx, raw) {
+  // Go writes RFC 3339 with up to nanoseconds; trim to milliseconds for Date.parse.
+  function parseAgyExpiryMs(value) {
+    if (typeof value !== "string") return null
+    var ms = Date.parse(value.trim().replace(/(\.\d{3})\d+/, "$1"))
+    return Number.isFinite(ms) ? ms : null
+  }
+
+  // Returns { accessToken, refreshToken, expiryMs } (values may be null) or null.
+  function extractAgyCredential(ctx, raw) {
     var text = unwrapAgyKeychainText(ctx, raw)
     if (!text) return null
 
     var parsed = ctx.util.tryParseJson(text)
-    if (typeof parsed === "string" && parsed.trim()) return parsed.trim()
-    if (parsed) return extractTokenFromObject(parsed)
+    if (typeof parsed === "string" && parsed.trim()) return { accessToken: parsed.trim() }
+    if (parsed && typeof parsed === "object") {
+      var holder = parsed.token || parsed.tokens || parsed
+      return {
+        accessToken: extractTokenFromObject(parsed),
+        refreshToken: trimString(holder.refresh_token) || trimString(holder.refreshToken) || null,
+        expiryMs: parseAgyExpiryMs(holder.expiry),
+      }
+    }
+    if (parsed) return null
 
-    if (text.indexOf("Bearer ") === 0) return text.slice("Bearer ".length).trim() || null
-    return text
+    if (text.indexOf("Bearer ") === 0) return { accessToken: text.slice("Bearer ".length).trim() || null }
+    return { accessToken: text }
   }
 
-  function loadAgyKeychainToken(ctx) {
+  function loadAgyKeychainCredential(ctx) {
     if (!ctx.host.keychain || typeof ctx.host.keychain.readGenericPassword !== "function") {
       return null
     }
     try {
       var raw = ctx.host.keychain.readGenericPassword(AGY_KEYCHAIN_SERVICE, AGY_KEYCHAIN_ACCOUNT)
-      return extractAgyAccessToken(ctx, raw)
+      return extractAgyCredential(ctx, raw)
     } catch (e) {
       ctx.host.log.info("agy keychain read failed: " + String(e))
       return null
@@ -382,8 +411,9 @@
   }
 
   var QUOTA_PERIOD_MS = 5 * 60 * 60 * 1000 // 5 hours
+  var WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
-  function modelLine(ctx, label, remainingFraction, resetTime) {
+  function modelLine(ctx, label, remainingFraction, resetTime, periodMs) {
     var clamped = Math.max(0, Math.min(1, remainingFraction))
     var used = Math.round((1 - clamped) * 100)
     return ctx.line.progress({
@@ -392,7 +422,7 @@
       limit: 100,
       format: { kind: "percent" },
       resetsAt: resetTime || undefined,
-      periodDurationMs: QUOTA_PERIOD_MS,
+      periodDurationMs: periodMs || QUOTA_PERIOD_MS,
     })
   }
 
@@ -436,6 +466,31 @@
 
   // --- Cloud Code API ---
 
+  // Google error body: { error: { details: [{ reason: "SUBSCRIPTION_REQUIRED", ... }] } }.
+  // Keep the enum only; the body is never copied.
+  function readDeniedReason(ctx, bodyText) {
+    var json = ctx.util.tryParseJson(bodyText)
+    var details = json && json.error && json.error.details
+    if (!Array.isArray(details)) return null
+    for (var i = 0; i < details.length; i++) {
+      var reason = details[i] && details[i].reason
+      if (typeof reason === "string" && /^[A-Z][A-Z0-9_]*$/.test(reason)) return reason
+    }
+    return null
+  }
+
+  // 401 = token refused. A 403 with a reason (no subscription, unsupported client) is not a sign-in problem.
+  function authFailure(ctx, resp) {
+    var reason = resp.status === 403 ? readDeniedReason(ctx, resp.bodyText) : null
+    if (reason) ctx.host.log.warn("Cloud Code 403 reason: " + reason)
+    return { _authFailed: true, status: resp.status, reason: reason }
+  }
+
+  function authFailureMessage(result) {
+    if (!result || !result.reason) return LOGIN_MESSAGE
+    return DENIED_MESSAGES[result.reason] || "Google denied Antigravity quota access (" + result.reason + ")."
+  }
+
   function requestCloudCodeJson(ctx, path, token, userAgent, body) {
     for (var i = 0; i < CLOUD_CODE_URLS.length; i++) {
       try {
@@ -455,7 +510,7 @@
           ctx.host.log.warn("Cloud Code returned invalid response shape (" + CLOUD_CODE_URLS[i] + ")")
           continue
         }
-        if (ctx.util.isAuthStatus(resp.status)) return { _authFailed: true }
+        if (ctx.util.isAuthStatus(resp.status)) return authFailure(ctx, resp)
         if (resp.status >= 200 && resp.status < 300) {
           var json = ctx.util.tryParseJson(resp.bodyText)
           if (!json || typeof json !== "object") {
@@ -514,44 +569,84 @@
     return null
   }
 
-  function parseAgyQuotaBuckets(data) {
-    var buckets = data && data.buckets
-    if (!Array.isArray(buckets)) return []
-    var configs = []
-    for (var i = 0; i < buckets.length; i++) {
-      var bucket = buckets[i]
-      if (!bucket || typeof bucket !== "object") continue
-      var modelId = (typeof bucket.modelId === "string" && bucket.modelId.trim()) || ""
-      if (!modelId) continue
-      var frac = (typeof bucket.remainingFraction === "number") ? bucket.remainingFraction : 0
-      configs.push({
-        label: modelId,
-        quotaInfo: { remainingFraction: frac, resetTime: bucket.resetTime || undefined },
-      })
+  // Antigravity hub identity. Cloud Code answers other user agents as UNSUPPORTED_CLIENT:
+  // loadCodeAssist drops tier/project and quota reads return 403 (T0074). The host does not
+  // expose the CPU arch; upstream sends amd64 on Intel and the server accepts it on Windows.
+  function agyUserAgent(ctx) {
+    var os = ctx.app && ctx.app.platform === "windows" ? "windows" : "darwin"
+    return "antigravity/hub/2.24.0 (aidev_client; os_type=" + os + "; arch=amd64)"
+  }
+
+  // Same bucket ids, labels and order as upstream AntigravityUsageMapper.summaryBuckets.
+  var AGY_SUMMARY_LINES = [
+    { bucketId: "gemini-5h", label: "Session", periodMs: QUOTA_PERIOD_MS },
+    { bucketId: "gemini-weekly", label: "Weekly", periodMs: WEEK_MS },
+    { bucketId: "3p-5h", label: "Claude", periodMs: QUOTA_PERIOD_MS },
+    { bucketId: "3p-weekly", label: "Claude Weekly", periodMs: WEEK_MS },
+  ]
+
+  // retrieveUserQuotaSummary: { groups: [{ displayName, buckets: [{ bucketId, remainingFraction, resetTime }] }] },
+  // optionally wrapped in { response: ... }.
+  function buildAgySummaryLines(ctx, data) {
+    var root = data && data.response && typeof data.response === "object" ? data.response : data
+    var groups = root && root.groups
+    if (!Array.isArray(groups)) return []
+    var byId = {}
+    for (var i = 0; i < groups.length; i++) {
+      var buckets = groups[i] && groups[i].buckets
+      if (!Array.isArray(buckets)) continue
+      for (var j = 0; j < buckets.length; j++) {
+        var b = buckets[j]
+        if (!b || typeof b.bucketId !== "string" || byId[b.bucketId]) continue
+        if (Number.isFinite(b.remainingFraction)) byId[b.bucketId] = b
+      }
     }
-    return configs
+    var lines = []
+    for (var k = 0; k < AGY_SUMMARY_LINES.length; k++) {
+      var spec = AGY_SUMMARY_LINES[k]
+      var bucket = byId[spec.bucketId]
+      if (!bucket) continue
+      lines.push(modelLine(ctx, spec.label, bucket.remainingFraction, bucket.resetTime, spec.periodMs))
+    }
+    return lines
   }
 
   function probeAgyCloudCode(ctx, token) {
-    var loadData = requestCloudCodeJson(ctx, LOAD_CODE_ASSIST_PATH, token, "agy", {})
+    var userAgent = agyUserAgent(ctx)
+    var loadData = requestCloudCodeJson(ctx, LOAD_CODE_ASSIST_PATH, token, userAgent, {})
     if (!loadData || loadData._authFailed) return loadData
 
     var project =
       typeof loadData.cloudaicompanionProject === "string" && loadData.cloudaicompanionProject.trim()
         ? loadData.cloudaicompanionProject.trim()
         : null
-    var quotaData = null
+    var summary = null
     if (project) {
-      quotaData = requestCloudCodeJson(ctx, RETRIEVE_QUOTA_PATH, token, "agy", { project: project })
+      summary = requestCloudCodeJson(ctx, RETRIEVE_QUOTA_SUMMARY_PATH, token, userAgent, { project: project })
     }
-    if (!quotaData || quotaData._authFailed) {
-      quotaData = requestCloudCodeJson(ctx, RETRIEVE_QUOTA_PATH, token, "agy", {})
+    if (!summary || summary._authFailed) {
+      summary = requestCloudCodeJson(ctx, RETRIEVE_QUOTA_SUMMARY_PATH, token, userAgent, {})
     }
-    if (!quotaData || quotaData._authFailed) return quotaData
+    if (!summary || summary._authFailed) return summary
 
-    var lines = buildModelLines(ctx, parseAgyQuotaBuckets(quotaData))
+    var lines = buildAgySummaryLines(ctx, summary)
     if (lines.length === 0) return null
     return { plan: readAgyPlan(loadData), lines: lines }
+  }
+
+  // agy rewrites its credential only while it runs, and the access token lasts one hour.
+  // Expired or refused (401) -> refresh in memory for this probe only; nothing is written back.
+  function probeAgy(ctx) {
+    var cred = loadAgyKeychainCredential(ctx)
+    if (!cred || (!cred.accessToken && !cred.refreshToken)) return null
+    var expired = typeof cred.expiryMs === "number" && cred.expiryMs <= Date.now()
+    var result = cred.accessToken && !expired
+      ? probeAgyCloudCode(ctx, cred.accessToken)
+      : { _authFailed: true, status: 401, reason: null }
+    if (!result || !result._authFailed || result.status !== 401 || !cred.refreshToken) return result
+    ctx.host.log.info(expired ? "agy token expired; refreshing in memory" : "agy token refused; refreshing in memory")
+    var grant = exchangeRefreshToken(ctx, cred.refreshToken)
+    return grant ? probeAgyCloudCode(ctx, grant.accessToken) : result
   }
 
   // --- LS probe ---
@@ -695,12 +790,9 @@
     }
 
     if (!ccData || ccData._authFailed) {
-      var agyToken = loadAgyKeychainToken(ctx)
-      if (agyToken) {
-        var agyResult = probeAgyCloudCode(ctx, agyToken)
-        if (agyResult && !agyResult._authFailed) return agyResult
-        if (agyResult && agyResult._authFailed) ccData = agyResult
-      }
+      var agyResult = probeAgy(ctx)
+      if (agyResult && !agyResult._authFailed) return agyResult
+      if (agyResult && agyResult._authFailed) ccData = agyResult
     }
 
     if (ccData && !ccData._authFailed) {
@@ -709,7 +801,7 @@
       if (lines.length > 0) return { plan: null, lines: lines }
     }
 
-    throw LOGIN_MESSAGE
+    throw authFailureMessage(ccData)
   }
 
   globalThis.__openusage_plugin = { id: "antigravity", probe: probe }

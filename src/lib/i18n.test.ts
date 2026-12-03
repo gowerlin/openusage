@@ -43,6 +43,13 @@ describe("i18n", () => {
     expect(translateDisplayLabel("zh-TW", "Provider-specific label")).toBe("Provider-specific label")
   })
 
+  it("translates Antigravity quota summary labels", () => {
+    expect(translateDisplayLabel("en", "Claude Weekly")).toBe("Claude Weekly")
+    expect(translateDisplayLabel("zh-TW", "Claude Weekly")).toBe("Claude 每週")
+    expect(translateDisplayLabel("zh-TW", "Weekly")).toBe("每週")
+    expect(translateDisplayLabel("zh-TW", "Claude")).toBe("Claude")
+  })
+
   it("translates labels and settings merged from upstream tauri-legacy", () => {
     expect(translateDisplayLabel("zh-TW", "Usage Trend")).toBe("用量趨勢")
     expect(translateDisplayLabel("zh-TW", "Rate Limit Resets")).toBe("速率限制重置")

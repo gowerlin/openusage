@@ -110,17 +110,58 @@ function makeAgyLoadResponse(overrides) {
   )
 }
 
-function makeAgyQuotaResponse(overrides) {
+// retrieveUserQuotaSummary shape seen live (T0074 E6/E7/E9): two groups, 5h + weekly per group.
+function makeAgySummaryResponse(overrides) {
   return Object.assign(
     {
-      buckets: [
-        { modelId: "gemini-3-pro", remainingFraction: 0.8, resetTime: "2026-02-08T10:00:00Z" },
-        { modelId: "gemini-3-flash", remainingFraction: 0.6, resetTime: "2026-02-08T10:00:00Z" },
-        { modelId: "claude-sonnet-4.5", remainingFraction: 0.4, resetTime: "2026-02-08T10:00:00Z" },
+      groups: [
+        {
+          displayName: "Gemini Models",
+          buckets: [
+            { bucketId: "gemini-weekly", remainingFraction: 0.9, resetTime: "2026-02-12T00:00:00Z" },
+            { bucketId: "gemini-5h", remainingFraction: 0.75, resetTime: "2026-02-08T10:00:00Z" },
+          ],
+        },
+        {
+          displayName: "Claude and GPT models",
+          buckets: [
+            { bucketId: "3p-weekly", remainingFraction: 0.5, resetTime: "2026-02-12T00:00:00Z" },
+            { bucketId: "3p-5h", remainingFraction: 0.25, resetTime: "2026-02-08T10:00:00Z" },
+          ],
+        },
       ],
     },
     overrides
   )
+}
+
+const AGY_HUB_UA_MAC = "antigravity/hub/2.24.0 (aidev_client; os_type=darwin; arch=amd64)"
+const AGY_HUB_UA_WINDOWS = "antigravity/hub/2.24.0 (aidev_client; os_type=windows; arch=amd64)"
+const AGY_SUMMARY_LABELS = ["Session", "Weekly", "Claude", "Claude Weekly"]
+
+function agyCredential(token) {
+  return JSON.stringify({ token: Object.assign({ token_type: "Bearer" }, token), auth_method: "oauth" })
+}
+
+function setupAgyOnly(ctx, credentialText) {
+  ctx.host.sqlite.query.mockImplementation(() => {
+    throw new Error("ctx.host.sqlite is unsupported on windows; supported: macOS")
+  })
+  ctx.host.ls.discover.mockReturnValue(null)
+  ctx.host.keychain.readGenericPassword.mockImplementation((service, account) => {
+    if (service === "gemini" && account === "antigravity") return credentialText
+    throw new Error("unexpected keychain lookup")
+  })
+}
+
+function deniedBody(reason) {
+  return JSON.stringify({
+    error: {
+      code: 403,
+      status: "PERMISSION_DENIED",
+      details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: reason }],
+    },
+  })
 }
 
 function setupLsMock(ctx, discovery, responseBody) {
@@ -674,8 +715,8 @@ describe("antigravity plugin", () => {
       if (url.includes("loadCodeAssist")) {
         return { status: 200, bodyText: JSON.stringify(makeAgyLoadResponse()) }
       }
-      if (url.includes("retrieveUserQuota")) {
-        return { status: 200, bodyText: JSON.stringify(makeAgyQuotaResponse()) }
+      if (url.includes("retrieveUserQuotaSummary")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgySummaryResponse()) }
       }
       return { status: 500, bodyText: "" }
     })
@@ -685,35 +726,29 @@ describe("antigravity plugin", () => {
 
     expect(ctx.host.keychain.readGenericPassword).toHaveBeenCalledWith("gemini", "antigravity")
     expect(called.every((call) => call.auth === "Bearer agy-keychain-token")).toBe(true)
-    expect(called.every((call) => call.userAgent === "agy")).toBe(true)
+    expect(called.every((call) => call.userAgent === AGY_HUB_UA_MAC)).toBe(true)
     expect(called.map((call) => call.url)).toEqual([
       "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist",
-      "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota",
+      "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary",
     ])
+    expect(JSON.parse(called[1].body)).toEqual({ project: "projects/openusage-agy" })
     expect(result.plan).toBe("Google AI Pro")
-    expect(result.lines.map((l) => l.label)).toEqual(["Gemini Pro", "Gemini Flash", "Claude"])
+    expect(result.lines.map((l) => l.label)).toEqual(AGY_SUMMARY_LABELS)
   })
 
   it("uses the Windows agy credential (plain JSON, nested token) when sqlite is unsupported", async () => {
     const ctx = makeCtx()
-    ctx.host.sqlite.query.mockImplementation(() => {
-      throw new Error("ctx.host.sqlite is unsupported on windows; supported: macOS")
-    })
-    ctx.host.ls.discover.mockReturnValue(null)
-    ctx.host.keychain.readGenericPassword.mockImplementation((service, account) => {
-      if (service === "gemini" && account === "antigravity") {
-        return JSON.stringify({ token: { access_token: "agy-windows-token" } })
-      }
-      throw new Error("unexpected keychain lookup")
-    })
+    ctx.app.platform = "windows"
+    setupAgyOnly(ctx, JSON.stringify({ token: { access_token: "agy-windows-token" } }))
     ctx.host.http.request.mockImplementation((opts) => {
       expect(opts.headers.Authorization).toBe("Bearer agy-windows-token")
+      expect(opts.headers["User-Agent"]).toBe(AGY_HUB_UA_WINDOWS)
       const url = String(opts.url)
       if (url.includes("loadCodeAssist")) {
         return { status: 200, bodyText: JSON.stringify(makeAgyLoadResponse()) }
       }
-      if (url.includes("retrieveUserQuota")) {
-        return { status: 200, bodyText: JSON.stringify(makeAgyQuotaResponse()) }
+      if (url.includes("retrieveUserQuotaSummary")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgySummaryResponse()) }
       }
       return { status: 500, bodyText: "" }
     })
@@ -721,7 +756,7 @@ describe("antigravity plugin", () => {
     const plugin = await loadPlugin()
     const result = plugin.probe(ctx)
 
-    expect(result.lines.map((l) => l.label)).toEqual(["Gemini Pro", "Gemini Flash", "Claude"])
+    expect(result.lines.map((l) => l.label)).toEqual(AGY_SUMMARY_LABELS)
   })
 
   it("tries agy Cloud Code even when the keychain token matches a SQLite token", async () => {
@@ -746,9 +781,9 @@ describe("antigravity plugin", () => {
         agyCalls += 1
         return { status: 200, bodyText: JSON.stringify(makeAgyLoadResponse()) }
       }
-      if (url.includes("retrieveUserQuota")) {
+      if (url.includes("retrieveUserQuotaSummary")) {
         agyCalls += 1
-        return { status: 200, bodyText: JSON.stringify(makeAgyQuotaResponse()) }
+        return { status: 200, bodyText: JSON.stringify(makeAgySummaryResponse()) }
       }
       return { status: 500, bodyText: "" }
     })
@@ -758,6 +793,268 @@ describe("antigravity plugin", () => {
 
     expect(result.plan).toBe("Google AI Pro")
     expect(agyCalls).toBe(2)
+  })
+
+  // Regression (T0074): with a non-Antigravity user agent loadCodeAssist answered only
+  // allowedTiers + ineligibleTiers (UNSUPPORTED_CLIENT). Quota must still be read.
+  it("reads the agy quota summary when loadCodeAssist has no tier or project", async () => {
+    const ctx = makeCtx()
+    ctx.app.platform = "windows"
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-token" }))
+    const called = []
+    ctx.host.http.request.mockImplementation((opts) => {
+      const url = String(opts.url)
+      called.push({ url, body: opts.bodyText })
+      if (url.includes("loadCodeAssist")) {
+        return {
+          status: 200,
+          bodyText: JSON.stringify({
+            allowedTiers: [{ id: "standard-tier", userDefinedCloudaicompanionProject: true }],
+            ineligibleTiers: [{ tierId: "free-tier", reasonCode: "UNSUPPORTED_CLIENT" }],
+          }),
+        }
+      }
+      if (url.includes("retrieveUserQuotaSummary")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgySummaryResponse()) }
+      }
+      return { status: 500, bodyText: "" }
+    })
+
+    const plugin = await loadPlugin()
+    const result = plugin.probe(ctx)
+
+    expect(called.map((call) => call.url)).toEqual([
+      "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist",
+      "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary",
+    ])
+    expect(JSON.parse(called[1].body)).toEqual({})
+    expect(result.plan).toBeNull()
+    expect(result.lines.map((l) => l.label)).toEqual(AGY_SUMMARY_LABELS)
+  })
+
+  it("maps agy quota summary buckets to 5h and weekly lines", async () => {
+    const ctx = makeCtx()
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-token" }))
+    ctx.host.http.request.mockImplementation((opts) => {
+      const url = String(opts.url)
+      if (url.includes("loadCodeAssist")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgyLoadResponse()) }
+      }
+      if (url.includes("retrieveUserQuotaSummary")) {
+        return { status: 200, bodyText: JSON.stringify({ response: makeAgySummaryResponse() }) }
+      }
+      return { status: 500, bodyText: "" }
+    })
+
+    const plugin = await loadPlugin()
+    const result = plugin.probe(ctx)
+
+    const fiveHours = 5 * 60 * 60 * 1000
+    const week = 7 * 24 * 60 * 60 * 1000
+    expect(result.lines).toEqual([
+      expect.objectContaining({ label: "Session", used: 25, limit: 100, resetsAt: "2026-02-08T10:00:00Z", periodDurationMs: fiveHours }),
+      expect.objectContaining({ label: "Weekly", used: 10, limit: 100, resetsAt: "2026-02-12T00:00:00Z", periodDurationMs: week }),
+      expect.objectContaining({ label: "Claude", used: 75, limit: 100, periodDurationMs: fiveHours }),
+      expect.objectContaining({ label: "Claude Weekly", used: 50, limit: 100, periodDurationMs: week }),
+    ])
+  })
+
+  it("drops agy summary buckets that are unknown or have no usable fraction", async () => {
+    const ctx = makeCtx()
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-token" }))
+    ctx.host.http.request.mockImplementation((opts) => {
+      const url = String(opts.url)
+      if (url.includes("loadCodeAssist")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgyLoadResponse()) }
+      }
+      if (url.includes("retrieveUserQuotaSummary")) {
+        return {
+          status: 200,
+          bodyText: JSON.stringify({
+            groups: [
+              {
+                displayName: "Gemini Models",
+                buckets: [
+                  { bucketId: "gemini-5h", remainingFraction: 0.5 },
+                  { bucketId: "gemini-weekly" },
+                  { bucketId: "something-new", remainingFraction: 0.1 },
+                ],
+              },
+            ],
+          }),
+        }
+      }
+      return { status: 500, bodyText: "" }
+    })
+
+    const plugin = await loadPlugin()
+    const result = plugin.probe(ctx)
+
+    expect(result.lines.map((l) => l.label)).toEqual(["Session"])
+  })
+
+  it("shows a subscription message when agy quota returns 403 SUBSCRIPTION_REQUIRED", async () => {
+    const ctx = makeCtx()
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-token", refresh_token: "agy-refresh" }))
+    const called = []
+    ctx.host.http.request.mockImplementation((opts) => {
+      const url = String(opts.url)
+      called.push(url)
+      if (url.includes("loadCodeAssist")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgyLoadResponse()) }
+      }
+      if (url.includes("retrieveUserQuotaSummary")) {
+        return { status: 403, bodyText: deniedBody("SUBSCRIPTION_REQUIRED") }
+      }
+      return { status: 500, bodyText: "" }
+    })
+
+    const plugin = await loadPlugin()
+
+    expect(() => plugin.probe(ctx)).toThrow(
+      "Google reports no Antigravity quota subscription for this account."
+    )
+    // 403 is not a token problem: no refresh, no production retry of the same read.
+    expect(called.some((url) => url.includes("oauth2.googleapis.com"))).toBe(false)
+    expect(called.filter((url) => url.includes("cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary"))).toEqual([
+      "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary",
+      "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary",
+    ])
+    expect(ctx.host.log.warn).toHaveBeenCalledWith("Cloud Code 403 reason: SUBSCRIPTION_REQUIRED")
+  })
+
+  it("shows an unsupported-client message when agy returns 403 UNSUPPORTED_CLIENT", async () => {
+    const ctx = makeCtx()
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-token" }))
+    ctx.host.http.request.mockImplementation((opts) => {
+      if (String(opts.url).includes("loadCodeAssist")) {
+        return { status: 403, bodyText: deniedBody("UNSUPPORTED_CLIENT") }
+      }
+      return { status: 500, bodyText: "" }
+    })
+
+    const plugin = await loadPlugin()
+
+    expect(() => plugin.probe(ctx)).toThrow(
+      "Google rejected this client for Antigravity quota (UNSUPPORTED_CLIENT)."
+    )
+  })
+
+  it("names other 403 reasons and keeps the sign-in message for a bare 403", async () => {
+    const ctx = makeCtx()
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-token" }))
+    let body = deniedBody("ACCOUNT_SUSPENDED")
+    ctx.host.http.request.mockImplementation(() => ({ status: 403, bodyText: body }))
+
+    const plugin = await loadPlugin()
+    expect(() => plugin.probe(ctx)).toThrow("Google denied Antigravity quota access (ACCOUNT_SUSPENDED).")
+
+    body = '{"error":{"code":403,"message":"forbidden for user@example.com"}}'
+    expect(() => plugin.probe(ctx)).toThrow(LOGIN_MESSAGE)
+  })
+
+  it("keeps the sign-in message when agy returns 401 and there is no refresh token", async () => {
+    const ctx = makeCtx()
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-token" }))
+    const called = []
+    ctx.host.http.request.mockImplementation((opts) => {
+      called.push(String(opts.url))
+      return { status: 401, bodyText: '{"error":{"status":"UNAUTHENTICATED"}}' }
+    })
+
+    const plugin = await loadPlugin()
+
+    expect(() => plugin.probe(ctx)).toThrow(LOGIN_MESSAGE)
+    expect(called.some((url) => url.includes("oauth2.googleapis.com"))).toBe(false)
+  })
+
+  it("refreshes an expired agy token in memory and never writes it back", async () => {
+    const ctx = makeCtx()
+    ctx.app.platform = "windows"
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-old-token", refresh_token: "agy-refresh-token", expiry: "2020-01-01T00:00:00.452458+08:00" }))
+    const called = []
+    ctx.host.http.request.mockImplementation((opts) => {
+      const url = String(opts.url)
+      called.push({ url, auth: opts.headers.Authorization, body: opts.bodyText })
+      if (url === "https://oauth2.googleapis.com/token") {
+        return { status: 200, bodyText: JSON.stringify({ access_token: "agy-new-token", expires_in: 3599 }) }
+      }
+      if (url.includes("loadCodeAssist")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgyLoadResponse()) }
+      }
+      if (url.includes("retrieveUserQuotaSummary")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgySummaryResponse()) }
+      }
+      return { status: 500, bodyText: "" }
+    })
+
+    const plugin = await loadPlugin()
+    const result = plugin.probe(ctx)
+
+    expect(result.lines.map((l) => l.label)).toEqual(AGY_SUMMARY_LABELS)
+    expect(called.some((call) => call.auth === "Bearer agy-old-token")).toBe(false)
+    const refresh = called.find((call) => call.url === "https://oauth2.googleapis.com/token")
+    expect(refresh.body).toContain("grant_type=refresh_token")
+    expect(refresh.body).toContain("refresh_token=agy-refresh-token")
+    expect(called.filter((call) => call.url.includes("cloudcode")).every((call) => call.auth === "Bearer agy-new-token")).toBe(true)
+    expect(ctx.host.fs.writeText).not.toHaveBeenCalled()
+    expect(ctx.host.keychain.writeGenericPassword).not.toHaveBeenCalled()
+    const logged = JSON.stringify([ctx.host.log.info.mock.calls, ctx.host.log.warn.mock.calls])
+    expect(logged).not.toContain("agy-refresh-token")
+    expect(logged).not.toContain("agy-new-token")
+  })
+
+  it("refreshes the agy token once after a 401 and retries", async () => {
+    const ctx = makeCtx()
+    // Go RFC 3339 with microseconds, 30 minutes ahead: not expired.
+    const future = new Date(Date.now() + 30 * 60 * 1000).toISOString().replace(/Z$/, "456+00:00")
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-revoked-token", refresh_token: "agy-refresh-token", expiry: future }))
+    let refreshCalls = 0
+    ctx.host.http.request.mockImplementation((opts) => {
+      const url = String(opts.url)
+      if (url === "https://oauth2.googleapis.com/token") {
+        refreshCalls += 1
+        return { status: 200, bodyText: JSON.stringify({ access_token: "agy-new-token", expires_in: 3599 }) }
+      }
+      if (opts.headers.Authorization === "Bearer agy-revoked-token") {
+        return { status: 401, bodyText: '{"error":{"status":"UNAUTHENTICATED"}}' }
+      }
+      if (url.includes("loadCodeAssist")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgyLoadResponse()) }
+      }
+      if (url.includes("retrieveUserQuotaSummary")) {
+        return { status: 200, bodyText: JSON.stringify(makeAgySummaryResponse()) }
+      }
+      return { status: 500, bodyText: "" }
+    })
+
+    const plugin = await loadPlugin()
+    const result = plugin.probe(ctx)
+
+    expect(refreshCalls).toBe(1)
+    expect(result.plan).toBe("Google AI Pro")
+    expect(ctx.host.log.info).toHaveBeenCalledWith("agy token refused; refreshing in memory")
+  })
+
+  it("keeps the sign-in message when the agy refresh fails", async () => {
+    const ctx = makeCtx()
+    setupAgyOnly(ctx, agyCredential({ access_token: "agy-old-token", refresh_token: "agy-refresh-token", expiry: "2020-01-01T00:00:00.123456789+08:00" }))
+    const called = []
+    ctx.host.http.request.mockImplementation((opts) => {
+      const url = String(opts.url)
+      called.push(url)
+      if (url === "https://oauth2.googleapis.com/token") {
+        return { status: 400, bodyText: '{"error":"invalid_grant"}' }
+      }
+      return { status: 500, bodyText: "" }
+    })
+
+    const plugin = await loadPlugin()
+
+    expect(() => plugin.probe(ctx)).toThrow(LOGIN_MESSAGE)
+    expect(called.filter((url) => url.includes("cloudcode"))).toEqual([])
+    expect(called.filter((url) => url.includes("oauth2.googleapis.com"))).toHaveLength(1)
+    expect(ctx.host.log.info).toHaveBeenCalledWith("agy token expired; refreshing in memory")
   })
 
   it("Cloud Code sends correct Authorization header with DB token", async () => {

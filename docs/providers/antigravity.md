@@ -11,7 +11,7 @@ Antigravity is built on Codeium/Windsurf-derived infrastructure and uses the sam
 - **Service:** `exa.language_server_pb.LanguageServerService`
 - **Auth:** CSRF token from app/IDE process args; Google OAuth tokens from SQLite; `agy` token from macOS Keychain or Windows Credential Manager
 - **Quota:** fraction (0.0–1.0, where 1.0 = 100% remaining)
-- **Quota window:** 5 hours
+- **Quota window:** 5 hours (app/IDE per-model pools); `agy` path: 5 hours + weekly per pool (`retrieveUserQuotaSummary`)
 - **Timestamps:** ISO 8601
 - **Requires:** Antigravity app/IDE running, signed-in app/IDE SQLite credentials, or `agy` signed in
 
@@ -229,14 +229,92 @@ Base URLs tried in order:
 
 `agy` stores its auth in the macOS Keychain under service `gemini`, account `antigravity`. OpenUsage reads that exact account only; it does not use legacy Gemini CLI files.
 
-On Windows, `agy` (go-keyring) stores it in Windows Credential Manager as a generic credential with target `gemini:antigravity`. OpenUsage reads only that target (`CredReadW`, read-only). It is the only Antigravity source on Windows: local language server discovery and SQLite are not supported there, so the panel needs `agy` signed in. OpenUsage does not refresh this token; `agy` keeps it fresh.
+On Windows, `agy` (go-keyring) stores it in Windows Credential Manager as a generic credential with target `gemini:antigravity`. OpenUsage reads only that target (`CredReadW`, read-only). It is the only Antigravity source on Windows: local language server discovery and SQLite are not supported there, so the panel needs `agy` signed in.
 
-For `agy`, OpenUsage calls:
+Credential shape (plain JSON on Windows, `go-keyring-base64:` envelope possible):
 
-1. `POST /v1internal:loadCodeAssist`
-2. `POST /v1internal:retrieveUserQuota`
+```jsonc
+{
+  "token": {
+    "access_token": "<token>",
+    "token_type": "Bearer",
+    "refresh_token": "<token>",
+    "expiry": "2026-12-03T16:05:31.452458+08:00",  // RFC 3339, up to nanoseconds
+    "expires_in": 3599
+  },
+  "auth_method": "<string>",
+  "id_token_email": "<email>"
+}
+```
 
-#### Response
+#### Token refresh (memory only)
+
+`agy` rewrites the credential only while it runs; the access token lasts one hour. When `token.expiry` has passed, or Cloud Code answers 401, OpenUsage refreshes once with `token.refresh_token` (same Google OAuth client as [Token Refresh](#token-refresh), verified against an `agy` refresh token) and uses the new access token for that probe only. Nothing is written back: not to Credential Manager / Keychain, not to the plugin's `auth.json` cache. Refresh failure → sign-in message. Token values are never logged.
+
+#### User-Agent
+
+```
+User-Agent: antigravity/hub/2.24.0 (aidev_client; os_type=<windows|darwin>; arch=amd64)
+```
+
+Cloud Code checks the client identity. Any other User-Agent (for example `agy`) is answered as `UNSUPPORTED_CLIENT`: `loadCodeAssist` returns only `allowedTiers` + `ineligibleTiers` (no `currentTier` / `paidTier` / `cloudaicompanionProject`) and quota reads return 403 `SUBSCRIPTION_REQUIRED`. `os_type` follows the host platform; the host does not expose the CPU arch, so `amd64` is sent (accepted on Windows, same shape as upstream).
+
+#### Calls
+
+For `agy`, OpenUsage calls (daily host first, production on network / 5xx failure):
+
+1. `POST /v1internal:loadCodeAssist` with `{}` — plan from `paidTier.name` (fallback `currentTier.name`), project from `cloudaicompanionProject`
+2. `POST /v1internal:retrieveUserQuotaSummary` with `{ "project": "<project>" }`, then `{}` if that fails or there is no project
+
+No fallback to `retrieveUserQuota`: the summary answered 200 on both hosts with and without a project (T0074).
+
+#### retrieveUserQuotaSummary response
+
+```jsonc
+{
+  "groups": [                        // may be wrapped in { "response": { "groups": [...] } }
+    {
+      "displayName": "Gemini Models",
+      "buckets": [
+        { "bucketId": "gemini-5h", "remainingFraction": 0.75, "resetTime": "2026-02-08T10:00:00Z" },
+        { "bucketId": "gemini-weekly", "remainingFraction": 0.9, "resetTime": "2026-02-12T00:00:00Z" }
+      ]
+    },
+    {
+      "displayName": "Claude and GPT models",
+      "buckets": [
+        { "bucketId": "3p-5h", "remainingFraction": 0.25, "resetTime": "2026-02-08T10:00:00Z" },
+        { "bucketId": "3p-weekly", "remainingFraction": 0.5, "resetTime": "2026-02-12T00:00:00Z" }
+      ]
+    }
+  ]
+}
+```
+
+Displayed lines (names and order match upstream `AntigravityUsageMapper`):
+
+| Line | Bucket | Period |
+|---|---|---|
+| Session | `gemini-5h` | 5 hours |
+| Weekly | `gemini-weekly` | 7 days |
+| Claude | `3p-5h` | 5 hours |
+| Claude Weekly | `3p-weekly` | 7 days |
+
+Unknown bucket ids and buckets without a finite `remainingFraction` are dropped. The upstream "Argon Weekly" line is not shown.
+
+#### Errors
+
+| Cloud Code answer | Shown |
+|---|---|
+| 401 (after one refresh attempt) | "Start Antigravity or run `agy` and try again." |
+| 403 `SUBSCRIPTION_REQUIRED` | "Google reports no Antigravity quota subscription for this account." |
+| 403 `UNSUPPORTED_CLIENT` | "Google rejected this client for Antigravity quota (UNSUPPORTED_CLIENT)." |
+| 403 other reason | "Google denied Antigravity quota access (`<REASON>`)." |
+| 403 without reason | sign-in message |
+
+The reason comes from `error.details[].reason` (enum only; the body is not copied). A 403 does not trigger a refresh and is not retried on the production host: it is an account / client answer, and both hosts gave the same answer for the same User-Agent (T0074 E4–E11).
+
+#### fetchAvailableModels response (app/IDE tokens)
 
 ```jsonc
 {
@@ -267,5 +345,5 @@ The Cloud Code model set is a superset of the LS model set. The LS returns only 
 3. Read SQLite token candidates from both Antigravity state DB paths.
 4. Try unexpired SQLite/cached access tokens with `fetchAvailableModels`.
 5. Refresh SQLite refresh tokens only after auth failure or when no access token exists.
-6. Read `agy` keychain token from service `gemini`, account `antigravity`, then call `loadCodeAssist` and `retrieveUserQuota`.
-7. If all strategies fail: error "Start Antigravity or run `agy` and try again."
+6. Read the `agy` credential (macOS Keychain service `gemini` / account `antigravity`; Windows Credential Manager `gemini:antigravity`), refresh in memory if expired or refused, then call `loadCodeAssist` and `retrieveUserQuotaSummary` with the Antigravity hub User-Agent.
+7. If all strategies fail: a 403 with a known reason shows its message (see [Errors](#errors)); otherwise "Start Antigravity or run `agy` and try again."
