@@ -3,12 +3,14 @@ schema_version: 1
 schema_kind: workorder
 id: T0075
 title: "Antigravity agy path: hub User-Agent, 403 reason, token refresh, quota summary"
-status: PENDING
+status: IN_PROGRESS
 priority: High
 type: bugfix
 bug_id: null
 created_at: "2026-12-03T15:09:54+08:00"
-updated_at: "2026-12-03T15:09:54+08:00"
+updated_at: "2026-12-03T15:19:30+08:00"
+started_at: "2026-12-03T15:11:17+08:00"
+tower_question: open
 agent: default
 intervention_type: fire-and-forget
 worker_question_timeout: 30
@@ -80,6 +82,19 @@ coordination:
 ## 回報區
 
 > 以下由 Worker 填寫。
+
+### 待塔台決策
+
+#### Q-1：實機 smoke 要暫停使用者常駐的 OpenUsage（pid 1868，`%LOCALAPPDATA%\OpenUsage\openusage.exe`，佔 :6736 與 single-instance），可以嗎？
+- **提問時間**：2026-12-03T15:19:30+08:00
+- **背景**：產品改動已 commit（`c6a9761a`），`bun run test --run` 1271 全綠、`bun run build` PASS；release exe 正在建置（`bun tauri build --no-bundle`）。agy 權杖 expiry 16:05:31，目前有效；B（refresh）已用現有 client 常數實測一次記憶體內 refresh → 200（只記狀態碼）。
+- **選項**：
+  - A. 可以：備份 `settings.json`（SHA256）→ 暫時啟用 copilot（`plugins.disabled` 移出）、`logLevel=info` → 停常駐 app → cwd `%TEMP%` 跑 `target/release` exe（附 `resources/`）→ 用 `http://127.0.0.1:6736/v1/usage/<id>` 取 antigravity／copilot／claude／codex 結果，log 只看狀態碼與鍵名 → 停測試 exe → 還原 `settings.json`（SHA 比對）→ 以安裝目錄為 cwd 重啟常駐 app。不控滑鼠、不改 registry、不覆蓋安裝檔。
+  - B. 不行：實機 gate 記「未驗」，工單 PARTIAL 收。
+  - 其他。
+- **建議**：A。理由：同 T0073 Q-1 已驗過的程序；權杖還有約 45 分鐘有效，B 的過期情境另用記憶體內 refresh 實測替代。
+- **影響**：A 可完成實機 gate；B 只剩單元測試證據。
+- **是否阻塞**：阻塞實機 gate；其餘（報告）不阻塞。
 
 ### 完成狀態
 
