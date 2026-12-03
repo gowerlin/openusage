@@ -124,7 +124,7 @@ DONE
 ### 產出摘要
 
 - Tauri runtime theme persistence smoke PASS。
-- 使用隔離 Tauri identifier `com.sunstory.openusage.t0021`，app data 寫入 `C:\Users\Gower\AppData\Roaming\com.sunstory.openusage.t0021\settings.json`，未污染正式 `com.sunstory.openusage`。
+- 使用隔離 Tauri identifier `com.sunstory.openusage.t0021`，app data 寫入 `<使用者資料夾>\AppData\Roaming\com.sunstory.openusage.t0021\settings.json`，未污染正式 `com.sunstory.openusage`。
 - Runtime smoke 只產生驗證 artifacts，未修改 source/test files。
 - PLAN-003 已依 runtime smoke 結論收斂為 DONE。
 - Commit：`be029ba499d41b5c7e6b68a9da84392d580bd543` (`docs(theme): record T0021 runtime smoke`)。
@@ -139,12 +139,12 @@ DONE
 - PASS：`macaron-blue` click + reload persistence；root class `theme-macaron-blue`，selected radio `true`，store `themeMode: "macaron-blue"`。
 - PASS：Screenshot sanity；5 PNG artifacts are non-zero size.
 - Artifacts：
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0021-20260524-154122\runtime-smoke-result.json`
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-before-theme.png`
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-macaron-pink-after-click.png`
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-macaron-green-after-click.png`
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-macaron-blue-after-click.png`
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-macaron-blue-after-reload.png`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0021-20260524-154122\runtime-smoke-result.json`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-before-theme.png`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-macaron-pink-after-click.png`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-macaron-green-after-click.png`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-macaron-blue-after-click.png`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0021-20260524-154122\settings-macaron-blue-after-reload.png`
 
 ### 遭遇問題
 

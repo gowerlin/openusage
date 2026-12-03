@@ -84,7 +84,7 @@ WARN。C-0：frontmatter 無 `repo`（absent），`basename(REPO_ROOT)` = `openu
 - `GET http://127.0.0.1:6736/v1/usage/mock` → **404**（未知 plugin = 沒載入 cwd plugins）；`/v1/usage/claude` → 200、`/v1/usage/devin` → 204（bundled/AppData plugins 已載入）。跑 2 次皆 404。
 - 新 log 行無 `mock` 字樣（log 本身不記 plugin 目錄，故以 HTTP API 為主證據）。
 - `settings.json` SHA256：前 `1F5230AC…D020`；測試後**有變**（`8C031D84…`/`8895EB79…`）。diff 只差 `plugins.disabled` / `plugins.order` 移除 `windsurf` —— 為 HEAD（0.6.29）retired-plugin 清理對 0.6.27 設定的遷移，與 cwd 無關；`mock` 不在改寫後內容。已從備份還原。
-- 以安裝目錄 `C:\Users\Gower\AppData\Local\OpenUsage` 為 cwd 重啟使用者 app（現 pid 2528）→ `settings.json` SHA256 = `1F5230AC…D020`，與測前一致。AppData `plugins/windsurf` 被測試 exe 清掉，重啟後由 0.6.27 bundled 補回（另有備份於 scratchpad）。
+- 以安裝目錄 `<使用者資料夾>\AppData\Local\OpenUsage` 為 cwd 重啟使用者 app（現 pid 2528）→ `settings.json` SHA256 = `1F5230AC…D020`，與測前一致。AppData `plugins/windsurf` 被測試 exe 清掉，重啟後由 0.6.27 bundled 補回（另有備份於 scratchpad）。
 
 ### 同檔其他 cwd 行為（僅回報）
 

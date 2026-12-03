@@ -31,8 +31,8 @@ affects_files:
 
 ## Log 位置
 
-- Panel trace：`C:\Users\Gower\AppData\Roaming\com.sunstory.openusage\logs\panel-window-trace.log`
-- 一般 app log：`C:\Users\Gower\AppData\Local\com.sunstory.openusage\logs\OpenUsage.log`
+- Panel trace：`<使用者資料夾>\AppData\Roaming\com.sunstory.openusage\logs\panel-window-trace.log`
+- 一般 app log：`<使用者資料夾>\AppData\Local\com.sunstory.openusage\logs\OpenUsage.log`
 
 ## 根因
 

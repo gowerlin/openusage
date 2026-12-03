@@ -101,7 +101,7 @@ PARTIAL — NSIS PASS；smoke 只有 1 項沒過：**Usage Trend 在 Windows 不
 | Single-instance（BUG-004） | PASS | 第二次啟動 exit 0，process 數 = 1，foreground = panel（pid 604）；重啟後再測一次也一樣 |
 | 背景 shell 不跳 console（BUG-002） | PASS | Claude/Codex 重試 + Gemini/Devin probe 期間，每 50ms 取樣 50 秒，新出現的可見視窗只有 msedge / LINE / OpenUsage panel，**沒有** console / conhost / cmd |
 | Tray 圖示 = desktop icon（BUG-003） | PASS | `tray-icon.png` 跟 `src-tauri/icons/128x128.png` 一致 |
-| Tray **Copy Log Path** | PASS | Debug Level → Copy Log Path 後剪貼簿 = `C:\Users\Gower\AppData\Local\com.sunstory.openusage\logs\OpenUsage.log`（測前先放 sentinel）；`tray-debug-level-menu.png` |
+| Tray **Copy Log Path** | PASS | Debug Level → Copy Log Path 後剪貼簿 = `<使用者資料夾>\AppData\Local\com.sunstory.openusage\logs\OpenUsage.log`（測前先放 sentinel）；`tray-debug-level-menu.png` |
 | Settings Metric 區塊 zh-TW | PASS | 「指標 / 預設 / 每週」；`settings-metric-zh-TW.png` |
 | 切 Weekly 後 tray tooltip | PASS | `menubarMetric=weekly` 有寫入；tray 名稱仍是 `OpenUsage`、圖示不變。Windows 的 `keepDesktopTrayIcon`（`1361a93b`）本來就不更新 tooltip，屬於既有設計；log 無 error |
 | Overview 無退休橫幅 | PASS | UIA 全樹沒有 retire / 退休字樣；`dist/assets/*.js` 沒有 `robinebers` |
@@ -140,7 +140,7 @@ PARTIAL — NSIS PASS；smoke 只有 1 項沒過：**Usage Trend 在 Windows 不
 
 ### 清理
 
-- 已關掉 release process；`settings.json` 已從備份還原（SHA256 跟備份一致）；已重新啟動使用者的 0.6.27（`C:\Users\Gower\AppData\Local\OpenUsage\openusage.exe`）。
+- 已關掉 release process；`settings.json` 已從備份還原（SHA256 跟備份一致）；已重新啟動使用者的 0.6.27（`<使用者資料夾>\AppData\Local\OpenUsage\openusage.exe`）。
 - 暫時加的 `HKCU:\Software\Policies\Microsoft\Edge\WebView2` 已刪除。空的上層 `HKCU:\Software\Policies\Microsoft\Edge` key 還在，因為無法確認測試前是否就存在，所以沒刪。
 - 測試副作用：`%APPDATA%\com.sunstory.openusage\plugins\` 現在多了 `devin`（0.6.29 複製進去的）；`windsurf` 會在 0.6.27 下次啟動時重新複製回來。使用者的 Chrome 多開了一個 `gowerlin/openusage/issues` 分頁。
 

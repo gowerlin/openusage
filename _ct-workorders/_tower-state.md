@@ -4,17 +4,17 @@ summary_version: 1
 bat_contract: 2
 ct_version: "6.5.2"
 inbox_features: ["recommended", "dismiss", "multi", "menu"]
-updated_at: "2026-12-03T16:44:01+0800"
-session: "2026-12-03 14:10 塔台 session（CT v6.5.2）"
+updated_at: "2026-12-03T19:33:48+0800"
+session: "2026-12-03 19:29 塔台 session（CT v6.5.2）"
 next_ids:
   workorder: "T0079"
-  decision: "D133"
+  decision: "D135"
   bug: "BUG-021"
   plan: "PLAN-009"
-  user: "U-7"
+  user: "U-9"
   action: "A-3"
 todo:
-  - "本機 main 領先 origin 的塔台／T0078 收尾 commit 未 push（只含 _ct-workorders），待使用者決定"
+  - "去識別化（D133）已完成；之後每次 push 前依 .private 的檢查樣式掃描"
   - "*archive：T0032–T0072 與已結 BUG／PLAN 已滿 7 天"
   - "觀察：ubuntu-latest 遷移 Ubuntu 26 對 CI 的影響"
 ---
@@ -36,6 +36,7 @@ todo:
 10. ✅ 2026-12-03：T0040、T0062 依 R-G003 補〈塔台收尾補記〉，PARTIAL → DONE（剩餘已由 T0042–T0044、T0067／T0068 完成）。
 11. ✅ 2026-12-03 BMad-Guide HANDOVER（Windows Antigravity）完成：T0073（`37648682`，host CredReadW＋BUG-017）→ T0074（根因 agy UA）→ T0075（`c6a9761a`，UA＋403＋refresh＋summary）；已通知對方 RESOLVED（D126）。未發行、未 push。
 12. ✅ PLAN-008 DONE：`v0.6.33` 已發行（run `47064405104`，Latest，D131）；使用者安裝實測通過（A-2），BUG-017／BUG-020 CLOSED（D132）。BUG 全部結案。
+13. ✅ 2026-12-03：公開 repo 去識別化（D133，規則見 `_local-rules.md`）；之後每次 push 前依 `.private/` 的檢查樣式掃描。
 
 ### 近期完成摘要
 - 2026-05-23：Control Tower v5.0.1 首次啟動，建立 `_ct-workorders/` 與本狀態快照。
@@ -107,13 +108,14 @@ todo:
 - 2026-05-24：T0025 安裝版驗收 FAIL，使用者截圖顯示完整 native title bar 仍會出現；T0026 改為可見期間 mask thread 每 33ms 檢查並清除 async 寫回的 title / frame style bits，local NSIS package PASS。
 - 2026-05-24：T0026 安裝版驗收 FAIL，使用者補充 native title bar 似乎在 Active / Focus 後、離開 focus 時出現；T0027 停用 DWM non-client rendering / paint，local NSIS package PASS。
 - 2026-05-24：T0027 安裝版驗收 FAIL，使用者回報仍一樣；T0028 新增 Windows-only `panel-window-trace.log`，記錄 focus/blur、HWND style/exstyle、DWM attribute、window/client/frame bounds 與 region / cursor passthrough 狀態，local NSIS package PASS。
-- 2026-05-24：T0028 trace 回收；實際 trace path 為 `C:\Users\Gower\AppData\Roaming\com.sunstory.openusage\logs\panel-window-trace.log`，root cause 為 Tauri / Tao state transition 寫回 `WS_CAPTION` / frame bits；T0029 在 show/focus/hide/window event 後同步 enforce chrome，local NSIS package PASS。
+- 2026-05-24：T0028 trace 回收；實際 trace path 為 `<使用者資料夾>\AppData\Roaming\com.sunstory.openusage\logs\panel-window-trace.log`，root cause 為 Tauri / Tao state transition 寫回 `WS_CAPTION` / frame bits；T0029 在 show/focus/hide/window event 後同步 enforce chrome，local NSIS package PASS。
 - 2026-05-24：T0029 安裝版仍在面板 deactive 後顯示 native title bar；T0030 trace 追到 `set_ignore_cursor_events(...)` 是 style 回寫來源之一，已移除 cursor-ignore toggle 並改用精準 `SetWindowRgn` region，local NSIS package PASS。
 - 2026-05-24：T0030 安裝版仍有其他 native title bar 出現途徑；T0031 改採 Windows native subclass，於 message 層攔截 standard frame calculation / activation / paint / style changing，local NSIS package PASS。
 - 2026-05-24：使用者回報 T0031 安裝版「解決了」；BUG-001 CLOSED。
 - 2026-05-24：使用者回報 BUG-002 / BUG-003 也都驗收通過；BUG-002 CLOSED、BUG-003 維持 CLOSED。
 - 2026-05-24：修正正式 release 流程，將版本 bump 到 `0.6.25`，清理錯誤 `0.6.25` / 舊 `v0.6.25` tag，重建 `v0.6.25`；Publish run `26360375391` 成功，release assets 與 `latest.json` 驗證通過。
 - 2026-12-03 14:10：塔台開工（CT v6.5.2），塔台 session `eeb872fe-7bc8-4e18-b08d-3eeb989d978f`；狀態檔補上契約 v2 frontmatter，環境快照超過 7 天重掃。
+- 2026-12-03 19:29：塔台開工（CT v6.5.2，Fast Path），塔台 session `6655843e-e279-4ade-b43a-41bd6966f1f7`；BAT 分頁宣告 exit 0、契約 v2、hooks ok。
 
 ### 快速連結
 - Bug Tracker → [_bug-tracker.md]
@@ -302,7 +304,7 @@ todo:
 - D078：接受 T0046 DONE（`61698e68`）；BUG-010 FIXED、BUG-009 剩餘完成。方案 Job Object（引 Microsoft 文件）。接受偏差：程式無 availability cache → 改重用 `--version` 輸出；`config.rs:53` 一併改。Worker 觀察：正式版從含 `plugins/` 的 cwd 啟動會載入該目錄 plugin，塔台查證 `find_dev_plugins_dir()` 未限 debug build → 開 BUG-012（Medium，安全）/ T0049 插在 T0048 後；T0044 補 BUG-010/012 檢查與「安裝版以安裝目錄為 cwd 重啟」規則。
 - D079：接受 T0047 DONE（`96fc3ad8`）；BUG-011 FIXED。接受偏差：改 `provider-card-metric-line.tsx` 讓 text value 可翻譯（獨立 `DISPLAY_VALUE_KEYS`，不誤翻 plan 名）、新增 `use-tray-icon.test.ts`。Worker 觀察提示被截斷 → 塔台定案短文案 `Needs Node.js or Bun` / `需要 Node.js 或 Bun`，以獨立 commit 併入 T0048。tray tooltip 語言更新僅單元測試（Windows 本就不更新 tooltip）。
 - D080：接受 T0048 DONE；純搬移（119+/118-），`panel_hit_test.rs` 未動，cargo test 149 不減；文案改短後 browser dev 量測不截斷（en 餘裕約 3px，T0044 實機 WebView2 再確認）。依 D076 派發 T0049。
-- D081：使用者決定截圖含用量金額可公開，只要無 API token / 個資。塔台逐張檢視未推送截圖（T0040 ×5、T0042、T0047 ×2、T0048）：無 token、email、帳號 ID、完整使用者路徑；工單文字掃描無 token / email。Windows 使用者名稱 `Gower` 出現在 9 個工單路徑中（其中 7 個 5 月起已公開，且與 git author 名稱相同），不視為新增外洩。T0041 加入 push 前隱私掃描步驟。
+- D081：使用者決定截圖含用量金額可公開，只要無 API token / 個資。塔台逐張檢視未推送截圖（T0040 ×5、T0042、T0047 ×2、T0048）：無 token、email、帳號 ID、完整使用者路徑；工單文字掃描無 token / email。Windows 使用者名稱出現在 9 個工單路徑中（其中 7 個 5 月起已公開，且與 git author 名稱相同），不視為新增外洩（D133 起改為去識別）。T0041 加入 push 前隱私掃描步驟。
 - D082：接受 T0049 DONE（`1f9dd835`）；BUG-012 FIXED。接受偏差：`settings.json` 被改寫是 0.6.29 windsurf 退役遷移（非 cwd），已還原 SHA 一致；`bun tauri dev` 只測試層覆蓋。BUG 全部非 Open（Fixed 7 / Closed 2）。依 D076 派發 T0044 re-smoke。
 - D083：接受 T0044 DONE（`73337e38`）：installer 內容（7-Zip 解出，未執行安裝避免寫 HKCU）smoke 26 項全 PASS。Worker 4 項觀察（blur 一次漏收不可重現、數值截斷、Settings 超出工作區、新 exe tray 在溢位區）皆非退步；使用者決定現在發 v0.6.29，①②③ 登記 BUG-013/014/015 排 v0.6.30，④ 為 Windows 行為不修。T0044 副作用：剪貼簿內容被 sentinel 覆蓋（不可還原）；使用者同意 Worker 控制滑鼠。派發 T0041。
 - D084：接受 T0041 DONE；塔台以 `-R gowerlin/openusage` 獨立複驗 release（非 draft / 非 pre、3 assets、`latest.json` 0.6.29 指向 fork、Latest = v0.6.29、run success @ `5a93b5a1`、fork tag 只多 v0.6.29，無上游 tag 外洩）。push 前隱私掃描 PASS（email / 帳號 ID 僅上游既有 redaction 測試資料）。PLAN-004 → DONE。後續：README 補 Perplexity / Synthetic（既有缺口）；publish.yml Node 20 deprecated 警告（actions/checkout@v4、ilammy/msvc-dev-cmd@v1）可擇期升級。
@@ -354,6 +356,8 @@ todo:
 - D130：接受 T0077 DONE（`636ef49e`，無產品 commit）：NSIS（0.6.32 版號，SHA `37FF86F6…`）解出 smoke；Antigravity 4 線＋權杖過期後記憶體換新**實機**（expiry 未寫回）、BUG-017、BUG-020（project ID 雜湊比對 0 命中）、回歸 10 項全 PASS；設定 SHA 還原、常駐 app 重啟、安裝 exe 雜湊不變。塔台目視 2 張截圖無個資。觀察 1：log 中 `access_token` 遮蔽後少收尾引號（無權杖字元外洩）→ 外觀問題，不開單、不擋發行。依 D127 派發 T0078。
 - D131：接受 T0078 DONE；塔台以 `gh -R gowerlin/openusage` 獨立複驗 `v0.6.33`（非 draft／非 pre、Latest、3 assets、`latest.json` 0.6.33 指向 fork、run `47064405104` success @ `5496fd68`、fork tag 只多 `v0.6.33`；push 前隱私掃描 PASS）。PLAN-008 DONE；新增 A-2（使用者安裝實測）。T0078 收尾 commit 與塔台 commit 未 push。
 - D132：A-2：完成——使用者安裝 `v0.6.33` 實測 Antigravity 與 Copilot 通過 → BUG-017、BUG-020 CLOSED。熱區 BUG 全部 CLOSED。
+- D133：U-7：A → 照 BAT（D176）做公開 repo 去識別化：`_local-rules.md` 規則、本機 `.private/deid-patterns.md`（`.gitignore` 擋）、push 前掃描；目前追蹤的 11 檔改代稱（家目錄路徑 27 處＋帳號名、email 片段各 1）；不改寫歷史。
+- D134：U-8：A → push `5496fd68..238a5d56`（4 個塔台收尾 commit，掃描全 0）。
 
 ---
 

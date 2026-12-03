@@ -136,7 +136,7 @@ DONE — 全部 gate PASS。Windows 實機上 Claude 詳細頁出現 今天 / �
 
 ### 清理
 
-- 已停 release process；`settings.json` 從備份還原，SHA256 與備份一致；已重新啟動 0.6.27（`C:\Users\Gower\AppData\Local\OpenUsage\openusage.exe`，pid 2288）。
+- 已停 release process；`settings.json` 從備份還原，SHA256 與備份一致；已重新啟動 0.6.27（`<使用者資料夾>\AppData\Local\OpenUsage\openusage.exe`，pid 2288）。
 - 沒有殘留 ccusage process。沒改 registry。只停過 OpenUsage。
 - 截圖已裁掉面板外的透明角（原圖角落透出背後終端機文字）。
 

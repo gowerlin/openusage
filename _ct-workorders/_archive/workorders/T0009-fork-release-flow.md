@@ -218,11 +218,11 @@ DONE
 - Working tree boundary：existing untracked `_ct-workorders/*` and `t0006-settings-shortcut-windows.png` were left untouched and not included in release tag.
 
 ### Key rotation
-- Final private key path：`C:\Users\Gower\.tauri\openusage-updater-v0.6.24.key`
-- Final public key path：`C:\Users\Gower\.tauri\openusage-updater-v0.6.24.key.pub`
+- Final private key path：`<使用者資料夾>\.tauri\openusage-updater-v0.6.24.key`
+- Final public key path：`<使用者資料夾>\.tauri\openusage-updater-v0.6.24.key.pub`
 - Superseded key backups from final rotation：
-  - `C:\Users\Gower\.tauri\openusage-updater-v0.6.24.key.bak-20260524-024718`
-  - `C:\Users\Gower\.tauri\openusage-updater-v0.6.24.key.pub.bak-20260524-024718`
+  - `<使用者資料夾>\.tauri\openusage-updater-v0.6.24.key.bak-20260524-024718`
+  - `<使用者資料夾>\.tauri\openusage-updater-v0.6.24.key.pub.bak-20260524-024718`
 - Final active key uses a generated password. The final active private key/password were not printed and were written to GitHub Actions secrets through `gh secret set`.
 - `src-tauri/tauri.conf.json` updater `pubkey` was updated to the final public key.
 - Source commit：`4c7429afcb696e59c8df2cf31124ddcb94e4ba94` (`fix(release): rotate updater key`).

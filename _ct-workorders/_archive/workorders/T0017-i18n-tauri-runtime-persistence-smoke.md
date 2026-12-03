@@ -153,7 +153,7 @@ DONE
 ### 產出摘要
 - Tauri runtime language persistence smoke PASS。
 - 使用 `VsDevCmd.bat` + `LIBCLANG_PATH=C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\Llvm\x64\bin` 啟動 `bun run tauri dev --no-watch --no-dev-server-wait`。
-- 使用 Tauri config override `identifier: com.sunstory.openusage.t0017`，隔離測試 app data：`C:\Users\Gower\AppData\Roaming\com.sunstory.openusage.t0017`。
+- 使用 Tauri config override `identifier: com.sunstory.openusage.t0017`，隔離測試 app data：`<使用者資料夾>\AppData\Roaming\com.sunstory.openusage.t0017`。
 - 未修改 source/test files。
 - PLAN-002 已收斂為 DONE。
 - Commit：`5652730d1c062ede94a659917274324ef14dbfbb` (`docs(i18n): record T0017 runtime smoke`)。
@@ -164,13 +164,13 @@ DONE
 - Runtime guard PASS：WebView evaluation returned `hasTauriInternals: true` and `isTauriGlobal: true`。
 - 初始 locale PASS：initial UI was English; Settings language radios showed `English` checked and `Traditional Chinese` unchecked。
 - Settings switch PASS：clicked `Traditional Chinese`; UI immediately showed `語言` / `繁體中文`; language radio `繁體中文` checked。
-- Store persistence PASS：`C:\Users\Gower\AppData\Roaming\com.sunstory.openusage.t0017\settings.json` contains `"language": "zh-TW"`。
+- Store persistence PASS：`<使用者資料夾>\AppData\Roaming\com.sunstory.openusage.t0017\settings.json` contains `"language": "zh-TW"`。
 - Reload persistence PASS：after `Page.reload`, nav labels were `首頁` / `設定`; Settings still showed `語言` / `繁體中文`; language radio `繁體中文` remained checked。
 - Screenshots/artifacts：
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0017-20260524-113527\settings-before-zh.png`
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0017-20260524-113527\settings-after-zh.png`
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0017-20260524-113527\settings-after-reload-zh.png`
-  - `C:\Users\Gower\AppData\Local\Temp\openusage-t0017-20260524-113527\runtime-smoke-result.json`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0017-20260524-113527\settings-before-zh.png`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0017-20260524-113527\settings-after-zh.png`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0017-20260524-113527\settings-after-reload-zh.png`
+  - `<使用者資料夾>\AppData\Local\Temp\openusage-t0017-20260524-113527\runtime-smoke-result.json`
 - Screenshot sanity PASS：all three screenshots are 600x1152 PNGs with non-zero file size.
 
 ### 互動紀錄

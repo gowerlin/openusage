@@ -173,7 +173,7 @@ CLOSED
 - 記錄內容：focus/blur 等 Tauri window event、HWND `GWL_STYLE` / `GWL_EXSTYLE`、style stripping 結果、window/client/extended frame bounds、`DWMWA_NCRENDERING_ENABLED`、`SetWindowRgn`、cursor passthrough、DWM attribute error。
 - 驗證：`cargo fmt --check`、`cargo test panel_hit_test --lib`、`cargo test --lib`、本機 Windows NSIS package build 均通過。
 - Package：本機 NSIS installer 已成功產出：`src-tauri\target\x86_64-pc-windows-msvc\release\bundle\nsis\OpenUsage_0.6.24_x64-setup.exe`，檔案大小 5,291,378 bytes，SHA256 `098DD274EEF9B6397377C89B1E0AEB73F5F5D85A7D0695C3E609F463C05D3B12`。
-- 安裝版驗收：FAIL，使用者回報問題復現；trace 實際位置為 `C:\Users\Gower\AppData\Roaming\com.sunstory.openusage\logs\panel-window-trace.log`。
+- 安裝版驗收：FAIL，使用者回報問題復現；trace 實際位置為 `<使用者資料夾>\AppData\Roaming\com.sunstory.openusage\logs\panel-window-trace.log`。
 - Trace 結果：`Focused(false)` 後接 `Resized(...)` 時 style 從 `0x04000000` 變成 `0x14CB0000`，`has_chrome_bits=true`；background loop 約 3ms 後 prune 回 `0x14000000`。活體 hidden HWND 也顯示 `style=0x04CB0000`，代表 hidden/show/focus/resize state transition 會寫回 native chrome bits。
 
 ### T0029 補救驗證紀錄

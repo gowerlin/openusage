@@ -136,7 +136,7 @@ OpenUsage 目前需要支援 i18n，並預設內建繁體中文語系，讓使�
 - **狀態**：DONE。
 - **已通過**：Tauri runtime 啟動、initial English locale、Settings `Traditional Chinese` 切換、WebView reload 後 `zh-TW` persistence。
 - **runtime guard**：WebView evaluation returned `hasTauriInternals: true` and `isTauriGlobal: true`，非純 browser smoke。
-- **store proof**：isolated app data `C:\Users\Gower\AppData\Roaming\com.sunstory.openusage.t0017\settings.json` contains `"language": "zh-TW"`。
+- **store proof**：isolated app data `<使用者資料夾>\AppData\Roaming\com.sunstory.openusage.t0017\settings.json` contains `"language": "zh-TW"`。
 - **artifacts**：`%TEMP%\openusage-t0017-20260524-113527\runtime-smoke-result.json` and screenshots `settings-before-zh.png` / `settings-after-zh.png` / `settings-after-reload-zh.png`。
 
 ## 下一步

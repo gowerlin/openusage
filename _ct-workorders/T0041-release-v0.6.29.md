@@ -121,9 +121,9 @@ PASS（附觀察）。README 有 Amp、Antigravity、Claude、Codex、Copilot、
 
 PASS（附觀察）。範圍：`git diff origin/main..HEAD`（54 個新增檔、全部新增行，排除 `*.png` / lock 檔）+ `_ct-workorders/assets/**` 21 張截圖。
 - Token（`sk-`、`ghp_`、`gho_`、`github_pat_`、JWT `eyJ…`、`devin-session-token$`、`xox?-`、`AKIA`、private key）：只命中 placeholder / 測試假值（`devin-session-token$...`、`$cli`、`$app`、`$abcdef…123456` 等）與本工單文字。無真實 token。
-- Email：`user@example.com`、`team@example.com`、`rob@sunstory.com`、`rob@....com`。後兩個在 `src-tauri/src/plugin_engine/host_api.rs` 的 redaction 測試資料，**上游 `upstream/tauri-legacy` 原本就有**（上游作者本人、已公開）。無使用者 email（`gower.tw` 0 筆）。
+- Email：`user@example.com`、`team@example.com`、`rob@sunstory.com`、`rob@....com`。後兩個在 `src-tauri/src/plugin_engine/host_api.rs` 的 redaction 測試資料，**上游 `upstream/tauri-legacy` 原本就有**（上游作者本人、已公開）。無使用者 email（依 `.private/` 的檢查樣式 0 筆）。
 - 帳號 ID：`org-6b6e9de248db472bb25b296599ea3dc0` 同上，上游 redaction 測試資料；其餘為假值（`org-abcdef1234567890`、`other-account`）。
-- 觀察（不擋）：`T0040`、`T0042`、`T0049` 工單文字有本機 Windows 使用者路徑 `C:\Users\Gower\…`。`origin/main` 已有 22 處同樣路徑（先例），不是 token / 帳號 ID。
+- 觀察（不擋）：`T0040`、`T0042`、`T0049` 工單文字有本機 Windows 使用者路徑 `<使用者資料夾>\…`。`origin/main` 已有 22 處同樣路徑（先例），不是 token / 帳號 ID。
 - 截圖逐張目視（T0035 ×4、T0040 ×5、T0042 ×1、T0044 ×8、T0047 ×2、T0048 ×1）：只有 app UI 與用量數字 / 金額（允許公開）。背景觀察（不擋）：`T0040/about-dialog.png`、`T0040/overview-zh-TW.png`、`T0040/settings-metric-zh-TW.png` 背後是半透明的終端機工作文字（Devin / Windows 說明片段，與一串被切掉的數字）；`T0047/claude-detail-no-runner-hint.png` 背後有 scratchpad 路徑片段（`-afd6-a4b03db0527a\scratchpad`、`uia-norunner.txt`，session 目錄名）。都不是 token / email / 帳號 ID，也沒有其他私人視窗內容。
 
 ### 步驟 3：驗證
