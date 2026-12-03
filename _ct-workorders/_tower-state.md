@@ -1,7 +1,28 @@
+---
+schema_kind: tower-state
+summary_version: 1
+bat_contract: 2
+ct_version: "6.5.2"
+inbox_features: ["recommended", "dismiss", "multi", "menu"]
+updated_at: "2026-12-03T14:14:27+0800"
+session: "2026-12-03 14:10 塔台 session（CT v6.5.2）"
+next_ids:
+  workorder: "T0074"
+  decision: "D119"
+  bug: "BUG-020"
+  plan: "PLAN-008"
+  user: "U-2"
+  action: "A-1"
+todo:
+  - "T0073（含 BUG-017）收單後跨 session 通知 BMad-Guide · Tower，請對方把 HANDOVER 改 RESOLVED"
+  - "T0040／T0062 仍是 PARTIAL（已由後續工單完成），依 R-G003 補塔台收尾補記改 DONE"
+  - "*archive：T0032–T0072 與已結 BUG／PLAN 已滿 7 天"
+  - "觀察：ubuntu-latest 遷移 Ubuntu 26 對 CI 的影響"
+---
 # 塔台狀態快照 _tower-state.md
 
 ## 🌅 起手式（Quick Recovery）
-> 最後更新：2026-10-15 19:52 (UTC+8)
+> 最後更新：2026-12-03 14:10 (UTC+8)
 
 ### 立即待辦
 1. Release：`v0.6.32` 已發行（Publish run `38729631935` success，tag `v0.6.32` → `ef9da8e2`，Latest，無 Node 20 annotation）；assets / `latest.json`（0.6.32，指向 fork）/ 繁中發行說明由塔台獨立複驗；fork tag 只多 `v0.6.32`。
@@ -13,6 +34,8 @@
 7. PLAN-006 DONE（v0.6.31）。待使用者安裝實測 BUG-016 / BUG-018。
 8. PLAN-007 DONE（v0.6.32），使用者實測通過；BUG-016/018/019 CLOSED。**本 session 收工（D116）**。
 9. 下次開工待辦：BUG-017（Copilot Windows gh token，需先研究 Credential Manager host API）；`ubuntu-latest` 10/19 遷移 Ubuntu 26（觀察）；`*archive`（T0032 起完成滿 7 天後，約 2026-10-22）。
+10. 2026-12-03 開工發現：T0040、T0062 frontmatter 仍為 `PARTIAL`（實際已由 T0042–T0044、T0067／T0068 完成），依 R-G003 待補塔台收尾補記改 `DONE`。
+11. 2026-12-03 受理 BMad-Guide HANDOVER（Windows keychain CredReadW）→ T0073；U-1 選 A（白名單 agy＋gh，併解 BUG-017，D118）；回覆稿 `_reply-2026-12-03-openusage-windows-keychain.md`。收單後通知 BMad-Guide · Tower。
 
 ### 近期完成摘要
 - 2026-05-23：Control Tower v5.0.1 首次啟動，建立 `_ct-workorders/` 與本狀態快照。
@@ -90,6 +113,7 @@
 - 2026-05-24：使用者回報 T0031 安裝版「解決了」；BUG-001 CLOSED。
 - 2026-05-24：使用者回報 BUG-002 / BUG-003 也都驗收通過；BUG-002 CLOSED、BUG-003 維持 CLOSED。
 - 2026-05-24：修正正式 release 流程，將版本 bump 到 `0.6.25`，清理錯誤 `0.6.25` / 舊 `v0.6.25` tag，重建 `v0.6.25`；Publish run `26360375391` 成功，release assets 與 `latest.json` 驗證通過。
+- 2026-12-03 14:10：塔台開工（CT v6.5.2），塔台 session `eeb872fe-7bc8-4e18-b08d-3eeb989d978f`；狀態檔補上契約 v2 frontmatter，環境快照超過 7 天重掃。
 
 ### 快速連結
 - Bug Tracker → [_bug-tracker.md]
@@ -105,7 +129,7 @@
 |------|------|
 | **專案** | openusage |
 | **目前里程碑** | 未設定 |
-| **塔台版本** | Control Tower v5.0.9 |
+| **塔台版本** | Control Tower v6.5.2 |
 
 ---
 
@@ -113,10 +137,14 @@
 
 | 類型 | 最大編號 |
 |------|---------|
-| 工單 | T0072 |
+| 工單 | T0073 |
 | BUG | BUG-019 |
 | PLAN | PLAN-007 |
-| 決策 | D116 |
+| 決策 | D118 |
+| 待你決定（最大編號） | U-1 |
+| 待你執行（最大編號） | — |
+
+只記用過的最大編號；未決清單只在 frontmatter（〈契約 v2 欄位〉）
 
 ---
 
@@ -176,11 +204,12 @@
 | Windows re-smoke 0.6.31 | PLAN-006 / T0068 | ✅ DONE | 無 | BUG-016 矩陣全 PASS |
 | CI 驗證 pre-release | PLAN-006 / T0064 | ✅ DONE | 無 | `v0.6.31-pre.1` pre-release |
 | Release v0.6.31 | PLAN-006 / T0063 | ✅ DONE | 無 | run `38722259099`；Latest |
-| Copilot Windows gh token | BUG-017 | 📋 OPEN | 無 | v0.6.31 後開單 |
+| Copilot Windows gh token | BUG-017 / T0073 | 🔧 FIXING | 無 | 併入 T0073（D118） |
 | Token 戰情室按鈕 | PLAN-007 / T0069 | ✅ DONE | 無 | `@latest` 已套用 |
 | Tray left-click only | BUG-019 / T0072 | ✅ DONE | 無 | BUG-019 FIXED |
 | Windows smoke 0.6.32 | PLAN-007 / T0070 | ✅ DONE | 無 | 全 PASS |
 | Release v0.6.32 | PLAN-007 / T0071 | ✅ DONE | 無 | run `38729631935`；Latest |
+| Windows keychain CredReadW（BMad-Guide HANDOVER） | T0073 | 🔄 派發 | 無 | 白名單 agy＋gh（D118） |
 | Release v0.6.27 | T0036 | ✅ DONE | 無 | run `38679801301`；release verified |
 | Release v0.6.26 | T0033 | ✅ DONE | 無 | run `38675818087`；release verified |
 
@@ -304,6 +333,8 @@
 - D114：接受 T0070 DONE（`43bcd216`）：NSIS 內容 smoke；Token 戰情室 8 項（`@latest`、tray 選單 Quit 自動清理、強殺 Job 保底、外部已開不關、無 npx 提示、無 console / 工作列）、BUG-019、9 項回歸全 PASS。已安裝版 TokenUsageInsights 路徑仍未實機（無安裝腳本版）。自動化技巧（tray 選單用 `MN_GETHMENU` + 鍵盤、7-Zip 解 installer 等）存入專案記憶。派發 T0071。
 - D115：接受 T0071 DONE；塔台獨立複驗 `v0.6.32`（非 draft / 非 pre、3 assets、`latest.json` 0.6.32 指向 fork、Latest、fork tag 只多 v0.6.32、發行說明繁中含 Token 戰情室 / BUG-019 / 已知 BUG-017）。PLAN-007 → DONE。
 - D116：使用者回報「v0.6.32 通過」→ BUG-016、BUG-018、BUG-019 CLOSED；使用者宣布收工。剩餘：BUG-017（OPEN）。
+- D117：受理 BMad-Guide 塔台 HANDOVER `_handover-2026-12-03-openusage-windows-keychain`（使用者在 BMad-Guide 端選方案 B：Windows `readGenericPassword` 用 `CredReadW`），建 DELEGATE 工單 T0073，回覆稿 ACKNOWLEDGED。更正前提：呼叫 keychain 讀取的外掛有 6 個（非 claude／copilot 兩個）；copilot 讀 `gh:github.com`，開放後可能順解 BUG-017，與「copilot 回歸無變化」衝突；D102 要求限定 target。target 範圍交使用者決定（U-1），未決前不派發。
+- D118：U-1：A → T0073 採只讀白名單（`gemini:antigravity`＋gh 的 target），併解 BUG-017（FIXING）；其他外掛 Windows 照舊 unsupported。自 D117 起詳細紀錄寫在 `_decision-log.md`。
 
 ---
 
@@ -322,16 +353,16 @@
 ---
 
 ## 🔍 環境快照
-> 最後掃描：2026-10-15 10:37 (UTC+8)
+> 最後掃描：2026-12-03 14:10 (UTC+8)
 
 | 偵測項 | 狀態 | 備註 |
 |--------|------|------|
 | BMad-Method | ❌ | 未偵測到 `_bmad/` |
-| ECC 學習 | ✅ Level 1 | `~/.claude/homunculus/` 存在 |
-| bmad-guide skill | ✅ | 可用 |
-| mem0 REST | ✅ | `memsync status --json` 成功 |
-| 終端環境 | ✅ BAT | `TERM_PROGRAM=better-agent-terminal` |
-| BAT 終端 | ✅ 可派發 | PowerShell 可見 `BAT_SESSION=1`、PORT/TOKEN/TERMINAL_ID/WORKSPACE_ID 齊全；helper `C:\Program Files\BetterAgentTerminal\resources\scripts` |
+| ECC 學習 | 🚫 退場 | v6 起 ECC Level 1 退場；`~/.claude/homunculus/` 已不存在 |
+| bmad-guide skill | ✅ | 可用（methodology `auto` → bmad adapter） |
+| mem0 | 🚫 不啟用 | 依 R-G004，本專案 local rules 無例外紀錄 |
+| 終端環境 | ✅ BAT | PowerShell 可見 BAT env |
+| BAT 終端 | ✅ 可派發 | `BAT_SESSION=1`、PORT／TOKEN（已設定）／TERMINAL_ID／WORKSPACE_ID 齊全；無 `BAT_TOWER_TERMINAL_ID`；helper `BAT_HELPER_DIR` = `C:\Program Files\BetterAgentTerminal\resources\scripts` |
 | ct-exec | ✅ | 已安裝 |
 | ct-done | ✅ | 已安裝 |
 | ct-status | ✅ | 已安裝 |
@@ -339,12 +370,11 @@
 | ct-insights | ✅ | 已安裝 |
 | ct-fieldguide | ✅ | 已安裝 |
 | ct-help | ✅ | 已安裝 |
-| _archive/ | ✅ | 2026-10-15 歸檔 37 張（workorders 31 / bugs 3 / plans 3）；熱區剩 T0032、T0033、BUG-004 |
+| _archive/ | ✅ | 2026-10-15 歸檔 37 張；熱區 T0032–T0072（41 張）、BUG-004～019、PLAN-004～007，皆已滿 7 天可歸檔 |
 | _playbooks/ | 📋 | 未建立 |
-| _decision-log | 🆕 | 可建立 |
+| _decision-log | 🆕 | 未建立（決策在本檔 § 決策日誌）；v6.5.2 起回答 U-n／A-n 時自動建立 |
 | 跨專案參照 | 📋 | 無關聯 |
-| Global 學習 | ✅ | 0 patterns, 26 playbooks |
-| BUG/PLAN 追蹤 | ✅ | PLAN:3；BUG:3（project config 啟用） |
-| 實驗追蹤 | 📋 | 未啟用（使用預設值） |
-| 設定來源 | project | `_ct-workorders/_tower-config.yaml` |
-| 能力等級 | Level 1 | Core + ECC/memsync 可用，Project 層尚未初始化 |
+| BUG/PLAN 追蹤 | ✅ | 熱區 BUG 16、PLAN 4；未結僅 BUG-017（OPEN） |
+| 實驗追蹤 | 📋 | 未啟用（v6 預設開啟，但無 EXP 單） |
+| 設定來源 | project | `_ct-workorders/_tower-config.yaml`；global config 不存在 |
+| 能力等級 | Level 1 | Core；ECC 退場、mem0 不啟用 |

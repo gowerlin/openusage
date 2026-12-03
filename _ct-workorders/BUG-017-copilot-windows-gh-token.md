@@ -3,11 +3,11 @@ schema_version: 1
 schema_kind: bug
 id: BUG-017
 title: Copilot cannot read the gh token on Windows
-status: OPEN
+status: FIXING
 severity: Medium
 created_at: "2026-10-15T17:20:06+08:00"
-updated_at: "2026-10-15T17:20:06+08:00"
-related_workorder: null
+updated_at: "2026-12-03T14:14:27+08:00"
+related_workorder: T0073
 target_version: "after 0.6.31"
 affects_files:
   - plugins/copilot/plugin.js
@@ -35,3 +35,4 @@ v0.6.31 發行後另開單：研究上游 / gh 在 Windows 的 token 來源，�
 
 ### 修復狀態
 OPEN（v0.6.31 後，D102）
+FIXING（2026-12-03，D118）：併入 T0073（BMad-Guide HANDOVER 的 Windows keychain CredReadW），只讀白名單含 gh target。
