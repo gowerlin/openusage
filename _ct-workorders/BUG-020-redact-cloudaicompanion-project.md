@@ -3,12 +3,12 @@ schema_version: 1
 schema_kind: bug
 id: BUG-020
 title: Host log redaction misses cloudaicompanionProject (Google project ID)
-status: OPEN
+status: FIXING
 severity: Low
 created_at: "2026-12-03T15:24:41+08:00"
-updated_at: "2026-12-03T15:24:41+08:00"
-related_workorder: null
-target_version: "next release"
+updated_at: "2026-12-03T15:30:58+08:00"
+related_workorder: T0076
+target_version: "0.6.33"
 affects_files:
   - src-tauri/src/plugin_engine/host_api.rs
 depends_on: []
@@ -34,3 +34,4 @@ host 只記回應前 500 字，T0075 實機 log 沒出現該鍵；但回應變�
 
 ### 修復狀態
 OPEN（2026-12-03，D126）
+FIXING（2026-12-03，D127）：T0076，排入 PLAN-008（v0.6.33）。

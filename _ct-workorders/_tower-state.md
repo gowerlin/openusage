@@ -4,18 +4,18 @@ summary_version: 1
 bat_contract: 2
 ct_version: "6.5.2"
 inbox_features: ["recommended", "dismiss", "multi", "menu"]
-updated_at: "2026-12-03T15:24:41+0800"
+updated_at: "2026-12-03T15:30:58+0800"
 session: "2026-12-03 14:10 塔台 session（CT v6.5.2）"
 next_ids:
-  workorder: "T0076"
-  decision: "D127"
+  workorder: "T0079"
+  decision: "D128"
   bug: "BUG-021"
-  plan: "PLAN-008"
+  plan: "PLAN-009"
   user: "U-6"
   action: "A-2"
 todo:
-  - "BUG-020（Low）：host redact_body 補 cloudaicompanionProject，待決定是否開單"
-  - "BUG-017 FIXED＋T0073／T0075（Antigravity Windows）：下次發行後請使用者安裝實測"
+  - "PLAN-008 v0.6.33 串接：T0076（BUG-020）→ T0077（smoke）→ T0078（發行）；FAIL 停下問使用者"
+  - "v0.6.33 發行後請使用者安裝實測 Antigravity／Copilot → BUG-017／BUG-020 CLOSED"
   - "*archive：T0032–T0072 與已結 BUG／PLAN 已滿 7 天"
   - "觀察：ubuntu-latest 遷移 Ubuntu 26 對 CI 的影響"
 ---
@@ -36,7 +36,7 @@ todo:
 9. 下次開工待辦：BUG-017（Copilot Windows gh token，需先研究 Credential Manager host API）；`ubuntu-latest` 10/19 遷移 Ubuntu 26（觀察）；`*archive`（T0032 起完成滿 7 天後，約 2026-10-22）。
 10. ✅ 2026-12-03：T0040、T0062 依 R-G003 補〈塔台收尾補記〉，PARTIAL → DONE（剩餘已由 T0042–T0044、T0067／T0068 完成）。
 11. ✅ 2026-12-03 BMad-Guide HANDOVER（Windows Antigravity）完成：T0073（`37648682`，host CredReadW＋BUG-017）→ T0074（根因 agy UA）→ T0075（`c6a9761a`，UA＋403＋refresh＋summary）；已通知對方 RESOLVED（D126）。未發行、未 push。
-12. BUG-020（Low）：host `redact_body` 補 `cloudaicompanionProject`，待決定開單。
+12. PLAN-008（v0.6.33，D127）：T0076 BUG-020 → T0077 smoke → T0078 發行（push main＋單一 tag `v0.6.33`）；串接，FAIL 停下問使用者。
 
 ### 近期完成摘要
 - 2026-05-23：Control Tower v5.0.1 首次啟動，建立 `_ct-workorders/` 與本狀態快照。
@@ -138,10 +138,10 @@ todo:
 
 | 類型 | 最大編號 |
 |------|---------|
-| 工單 | T0075 |
+| 工單 | T0078 |
 | BUG | BUG-020 |
-| PLAN | PLAN-007 |
-| 決策 | D126 |
+| PLAN | PLAN-008 |
+| 決策 | D127 |
 | 待你決定（最大編號） | U-5 |
 | 待你執行（最大編號） | A-1 |
 
@@ -213,7 +213,9 @@ todo:
 | Windows keychain CredReadW（BMad-Guide HANDOVER） | T0073 | ✅ DONE | 三條線 FAIL（quota 403，屬外掛協定） | `37648682`；剩餘由 T0074 接手（D120） |
 | Antigravity quota 403 研究 | T0074 | ✅ DONE | 無 | 根因 agy UA → UNSUPPORTED_CLIENT（D123） |
 | Antigravity agy UA＋403＋refresh＋summary | T0075 | ✅ DONE | 無 | `c6a9761a`；實機 4 條 summary 線（D126） |
-| Host redaction 補 project ID | BUG-020 | 📋 OPEN | 無 | 待開單（Low） |
+| Host redaction 補 project ID | BUG-020 / T0076 | 🔄 派發 | 無 | PLAN-008 |
+| Windows smoke 0.6.33 | PLAN-008 / T0077 | 📋 PENDING | 等 T0076 | 停常駐 app 需再問使用者 |
+| Release v0.6.33 | PLAN-008 / T0078 | 📋 PENDING | 等 T0077 | push main＋單一 tag（D127） |
 | Release v0.6.27 | T0036 | ✅ DONE | 無 | run `38679801301`；release verified |
 | Release v0.6.26 | T0033 | ✅ DONE | 無 | run `38675818087`；release verified |
 
@@ -347,6 +349,7 @@ todo:
 - D124：U-4：A、B、C → T0075 範圍＝UA 修正＋403 reason 分辨（外掛端，不改 host `isAuthStatus`）＋agy 權杖記憶體 refresh（只用 repo／上游公開的 client 常數，不得擷取 agy.exe 內的 secret；不行就 B PARTIAL）＋agy 路徑改 `retrieveUserQuotaSummary`（對照上游 mapper）。顯示由原交接「三條線」改為 summary 額度線，收單時告知 BMad-Guide。
 - D125：[提問] T0075 Q-1（BAT `q-ce111808-92b5…`）升級 U-5 → 使用者選 A：同意暫停常駐 OpenUsage 做實機 smoke（程序同 D119）。`--answer` exit 0。
 - D126：接受 T0075 DONE（`c6a9761a`，7 檔皆在 affects_files，未動 `src-tauri/`）。實機 :6736 antigravity 200、plan Google AI Pro、4 條 summary 線（Session／Weekly／Claude／Claude Weekly），log 無 403／權杖；B 以記憶體 refresh 實測替代驗證（client 常數與上游 Swift 相同，未擷取二進位）；回歸 copilot／claude／codex 不變；設定 SHA 還原、常駐 app 重啟。BMad-Guide HANDOVER 目標達成（顯示依 U-4 為 summary 線）→ 通知對方 RESOLVED。T0075 redaction 稽核的既有缺口登記 BUG-020（Low）；外掛錯誤訊息 i18n、Argon Weekly 不開單（前者跨外掛功能、後者無實際回應證據）。
+- D127：使用者「修 BUG-020，然後發行新版」→ PLAN-008 v0.6.33：T0076（BUG-020）→ T0077（Windows smoke＋NSIS）→ T0078（0.6.32→0.6.33、push main、單一 tag、繁中說明）。沿用「修完 → smoke → 發行」串接，FAIL 停下問使用者；授權範圍同 D066／D109（禁止 `--tags`、force、動既有 tag）。T0077 停常駐 app 仍要再問使用者。
 
 ---
 

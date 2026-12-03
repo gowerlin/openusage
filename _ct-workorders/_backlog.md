@@ -3,17 +3,17 @@ schema_version: 1
 schema_kind: index
 id: _backlog
 index_kind: plans
-generated_at: "2026-10-15T19:51:51+08:00"
+generated_at: "2026-12-03T15:30:58+08:00"
 generator: control-tower-sync
 source_globs:
   - _ct-workorders/PLAN-*.md
 exclude_globs:
   - _ct-workorders/_archive/**
-total: 4
+total: 5
 breakdown:
   IDEA: 0
   PLANNED: 0
-  IN_PROGRESS: 0
+  IN_PROGRESS: 1
   DONE: 4
   DROPPED: 0
 ---
@@ -24,12 +24,13 @@ breakdown:
 > 已歸檔單據（PLAN-001~003）見 `_archive/plans/`；不計入本索引。
 
 ## 統計
-- Ideas: 0 | Planned: 0 | In Progress: 0 | Done: 4 | Dropped: 0
+- Ideas: 0 | Planned: 0 | In Progress: 1 | Done: 4 | Dropped: 0
 
 ## Active
 
 | ID | 標題 | 優先級 | 狀態 | 連結 |
 |----|------|--------|------|------|
+| PLAN-008 | v0.6.33 - Windows Antigravity quota, Copilot gh token, log redaction | 🔴 High | IN_PROGRESS | [PLAN-008-release-v0.6.33.md](PLAN-008-release-v0.6.33.md) |
 
 ## Completed
 

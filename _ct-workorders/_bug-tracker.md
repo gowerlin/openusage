@@ -3,7 +3,7 @@ schema_version: 1
 schema_kind: index
 id: _bug-tracker
 index_kind: bugs
-generated_at: "2026-12-03T15:24:41+08:00"
+generated_at: "2026-12-03T15:30:58+08:00"
 generator: control-tower-sync
 source_globs:
   - _ct-workorders/BUG-*.md
@@ -11,8 +11,8 @@ exclude_globs:
   - _ct-workorders/_archive/**
 total: 17
 breakdown:
-  OPEN: 1
-  FIXING: 0
+  OPEN: 0
+  FIXING: 1
   FIXED: 1
   VERIFY: 0
   CLOSED: 15
@@ -25,18 +25,18 @@ breakdown:
 > 已歸檔單據（BUG-001~003）見 `_archive/bugs/`；不計入本索引。
 
 ## 統計
-- Open: 1 | Fixing: 0 | Fixed: 1 | Verify: 0 | Closed: 15 | Won't Fix: 0 | **Total: 17**
+- Open: 0 | Fixing: 1 | Fixed: 1 | Verify: 0 | Closed: 15 | Won't Fix: 0 | **Total: 17**
 
 ## Open
 
 | ID | 標題 | 嚴重度 | 建立時間 | 連結 |
 |----|------|--------|---------|------|
-| BUG-020 | Host log redaction misses cloudaicompanionProject (Google project ID) | 🟢 Low | 2026-12-03T15:24:41+08:00 | [BUG-020-redact-cloudaicompanion-project.md](BUG-020-redact-cloudaicompanion-project.md) |
 
 ## Fixing
 
 | ID | 標題 | 嚴重度 | 建立時間 | 連結 |
 |----|------|--------|---------|------|
+| BUG-020 | Host log redaction misses cloudaicompanionProject (Google project ID) | 🟢 Low | 2026-12-03T15:24:41+08:00 | [BUG-020-redact-cloudaicompanion-project.md](BUG-020-redact-cloudaicompanion-project.md) |
 
 ## Fixed
 
