@@ -3,13 +3,14 @@ schema_version: 1
 schema_kind: workorder
 id: T0077
 title: "Windows smoke + NSIS for 0.6.33 candidate"
-status: PENDING
+status: IN_PROGRESS
 priority: High
 type: verification
 plan_id: PLAN-008
 bug_id: null
 created_at: "2026-12-03T15:30:58+08:00"
-updated_at: "2026-12-03T15:30:58+08:00"
+updated_at: "2026-12-03T15:36:27+08:00"
+started_at: "2026-12-03T15:36:27+08:00"
 agent: default
 intervention_type: fire-and-forget
 worker_question_timeout: 30
