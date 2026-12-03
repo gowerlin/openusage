@@ -3,10 +3,10 @@ schema_version: 1
 schema_kind: bug
 id: BUG-017
 title: Copilot cannot read the gh token on Windows
-status: FIXING
+status: FIXED
 severity: Medium
 created_at: "2026-10-15T17:20:06+08:00"
-updated_at: "2026-12-03T14:14:27+08:00"
+updated_at: "2026-12-03T14:50:50+08:00"
 related_workorder: T0073
 target_version: "after 0.6.31"
 affects_files:
@@ -27,12 +27,13 @@ v0.6.31 發行後另開單：研究上游 / gh 在 Windows 的 token 來源，�
 
 ## 驗收條件
 
-- [ ] Windows 已 `gh auth login` 的使用者，Copilot 可取得 token 並顯示用量。
-- [ ] 只讀、限定 target；不得列舉或讀取其他程式憑證；token 不進 log（redaction）。
-- [ ] 讀不到時明確提示。
+- [x] Windows 已 `gh auth login` 的使用者，Copilot 可取得 token 並顯示用量。（T0073 release exe 實機）
+- [x] 只讀、限定 target；不得列舉或讀取其他程式憑證；token 不進 log（redaction）。（白名單、無 CredEnumerate、log 掃描 0）
+- [x] 讀不到時明確提示。（`Not logged in…`，既有測試）
 
 ## 回報區
 
 ### 修復狀態
 OPEN（v0.6.31 後，D102）
 FIXING（2026-12-03，D118）：併入 T0073（BMad-Guide HANDOVER 的 Windows keychain CredReadW），只讀白名單含 gh target。
+FIXED（2026-12-03，D120）：T0073 commit `37648682`；白名單 target `gh:github.com:`（gh 目前帳號，依 cli/cli `config.go`）。release exe 實機：copilot `token loaded from gh CLI keychain`、顯示 Chat／Completions。待發行後使用者安裝實測再 CLOSED。已知不涵蓋：gh 新的 refreshable credential（只有 per-user 一格）→ 照「找不到」處理。

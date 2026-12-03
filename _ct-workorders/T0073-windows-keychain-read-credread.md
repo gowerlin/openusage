@@ -3,12 +3,12 @@ schema_version: 1
 schema_kind: workorder
 id: T0073
 title: "Windows keychain read via CredReadW (Antigravity panel)"
-status: PARTIAL
+status: DONE
 priority: High
 type: feature
 bug_id: BUG-017
 created_at: "2026-12-03T14:12:23+08:00"
-updated_at: "2026-12-03T14:50:07+08:00"
+updated_at: "2026-12-03T14:50:50+08:00"
 started_at: "2026-12-03T14:15:52+08:00"
 completed_at: "2026-12-03T14:50:07+08:00"
 session_ids:
@@ -186,3 +186,12 @@ codex、copilot（`OpenUsage-copilot`、`gh:github.com`）、cursor、factory。
 ### 回報時間
 
 2026-12-03T14:49:25+0800
+
+---
+
+## 塔台收尾補記（2026-12-03，R-G003，D120）
+
+- Worker 依停止條件回 PARTIAL 是對的。塔台核對：產品 commit `37648682`（8 檔，與回報一致）；工作樹乾淨；gate 證據齊全。
+- 本單範圍（host 端 Windows 只讀白名單 CredReadW）完成：第 1 步 gate 200、cargo 173／vitest 1260／build PASS、BUG-017 實機 PASS、回歸 PASS、log 無權杖 PASS。
+- 唯一 FAIL（Antigravity 三條線）根因在外掛與 Cloud Code 的協定（`retrieveUserQuota` 403），不在本單 host 範圍 → 由研究單 **T0074** 接手，之後視結論開實作單。
+- BUG-017 → FIXED（發行並經使用者安裝實測後 CLOSED）。本單改 `DONE`。

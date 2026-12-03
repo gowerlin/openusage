@@ -3,7 +3,7 @@ schema_version: 1
 schema_kind: index
 id: _bug-tracker
 index_kind: bugs
-generated_at: "2026-12-03T14:14:27+08:00"
+generated_at: "2026-12-03T14:50:50+08:00"
 generator: control-tower-sync
 source_globs:
   - _ct-workorders/BUG-*.md
@@ -12,8 +12,8 @@ exclude_globs:
 total: 16
 breakdown:
   OPEN: 0
-  FIXING: 1
-  FIXED: 0
+  FIXING: 0
+  FIXED: 1
   VERIFY: 0
   CLOSED: 15
   WONTFIX: 0
@@ -25,7 +25,7 @@ breakdown:
 > 已歸檔單據（BUG-001~003）見 `_archive/bugs/`；不計入本索引。
 
 ## 統計
-- Open: 0 | Fixing: 1 | Fixed: 0 | Verify: 0 | Closed: 15 | Won't Fix: 0 | **Total: 16**
+- Open: 0 | Fixing: 0 | Fixed: 1 | Verify: 0 | Closed: 15 | Won't Fix: 0 | **Total: 16**
 
 ## Open
 
@@ -36,12 +36,12 @@ breakdown:
 
 | ID | 標題 | 嚴重度 | 建立時間 | 連結 |
 |----|------|--------|---------|------|
-| BUG-017 | Copilot cannot read the gh token on Windows | 🟡 Medium | 2026-10-15T17:20:06+08:00 | [BUG-017-copilot-windows-gh-token.md](BUG-017-copilot-windows-gh-token.md) |
 
 ## Fixed
 
 | ID | 標題 | 嚴重度 | 修復時間 | 連結 |
 |----|------|--------|---------|------|
+| BUG-017 | Copilot cannot read the gh token on Windows | 🟡 Medium | 2026-12-03T14:50:50+08:00 | [BUG-017-copilot-windows-gh-token.md](BUG-017-copilot-windows-gh-token.md) |
 
 ## Verify
 

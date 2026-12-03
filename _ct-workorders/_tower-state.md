@@ -4,17 +4,18 @@ summary_version: 1
 bat_contract: 2
 ct_version: "6.5.2"
 inbox_features: ["recommended", "dismiss", "multi", "menu"]
-updated_at: "2026-12-03T14:18:26+0800"
+updated_at: "2026-12-03T14:50:50+0800"
 session: "2026-12-03 14:10 塔台 session（CT v6.5.2）"
 next_ids:
-  workorder: "T0074"
-  decision: "D119"
+  workorder: "T0075"
+  decision: "D121"
   bug: "BUG-020"
   plan: "PLAN-008"
-  user: "U-2"
+  user: "U-3"
   action: "A-1"
 todo:
-  - "T0073（含 BUG-017）收單後跨 session 通知 BMad-Guide · Tower，請對方把 HANDOVER 改 RESOLVED"
+  - "T0074（Antigravity quota 403 研究）收單後決定實作單；三條線完成後通知 BMad-Guide · Tower 改 RESOLVED"
+  - "BUG-017 FIXED：下次發行後請使用者安裝實測再 CLOSED"
   - "*archive：T0032–T0072 與已結 BUG／PLAN 已滿 7 天"
   - "觀察：ubuntu-latest 遷移 Ubuntu 26 對 CI 的影響"
 ---
@@ -34,7 +35,7 @@ todo:
 8. PLAN-007 DONE（v0.6.32），使用者實測通過；BUG-016/018/019 CLOSED。**本 session 收工（D116）**。
 9. 下次開工待辦：BUG-017（Copilot Windows gh token，需先研究 Credential Manager host API）；`ubuntu-latest` 10/19 遷移 Ubuntu 26（觀察）；`*archive`（T0032 起完成滿 7 天後，約 2026-10-22）。
 10. ✅ 2026-12-03：T0040、T0062 依 R-G003 補〈塔台收尾補記〉，PARTIAL → DONE（剩餘已由 T0042–T0044、T0067／T0068 完成）。
-11. 2026-12-03 受理 BMad-Guide HANDOVER（Windows keychain CredReadW）→ T0073；U-1 選 A（白名單 agy＋gh，併解 BUG-017，D118）；回覆稿 `_reply-2026-12-03-openusage-windows-keychain.md`。收單後通知 BMad-Guide · Tower。
+11. 2026-12-03 受理 BMad-Guide HANDOVER（Windows keychain CredReadW）→ T0073 DONE（`37648682`，D120）；BUG-017 FIXED；Antigravity 三條線卡 quota 403 → 研究單 T0074。三條線完成後通知 BMad-Guide · Tower 改 RESOLVED。
 
 ### 近期完成摘要
 - 2026-05-23：Control Tower v5.0.1 首次啟動，建立 `_ct-workorders/` 與本狀態快照。
@@ -136,11 +137,11 @@ todo:
 
 | 類型 | 最大編號 |
 |------|---------|
-| 工單 | T0073 |
+| 工單 | T0074 |
 | BUG | BUG-019 |
 | PLAN | PLAN-007 |
-| 決策 | D118 |
-| 待你決定（最大編號） | U-1 |
+| 決策 | D120 |
+| 待你決定（最大編號） | U-2 |
 | 待你執行（最大編號） | — |
 
 只記用過的最大編號；未決清單只在 frontmatter（〈契約 v2 欄位〉）
@@ -203,12 +204,13 @@ todo:
 | Windows re-smoke 0.6.31 | PLAN-006 / T0068 | ✅ DONE | 無 | BUG-016 矩陣全 PASS |
 | CI 驗證 pre-release | PLAN-006 / T0064 | ✅ DONE | 無 | `v0.6.31-pre.1` pre-release |
 | Release v0.6.31 | PLAN-006 / T0063 | ✅ DONE | 無 | run `38722259099`；Latest |
-| Copilot Windows gh token | BUG-017 / T0073 | 🔧 FIXING | 無 | 併入 T0073（D118） |
+| Copilot Windows gh token | BUG-017 / T0073 | 🔧 FIXED | 無 | 下次發行後使用者實測 → CLOSED |
 | Token 戰情室按鈕 | PLAN-007 / T0069 | ✅ DONE | 無 | `@latest` 已套用 |
 | Tray left-click only | BUG-019 / T0072 | ✅ DONE | 無 | BUG-019 FIXED |
 | Windows smoke 0.6.32 | PLAN-007 / T0070 | ✅ DONE | 無 | 全 PASS |
 | Release v0.6.32 | PLAN-007 / T0071 | ✅ DONE | 無 | run `38729631935`；Latest |
-| Windows keychain CredReadW（BMad-Guide HANDOVER） | T0073 | 🔄 IN_PROGRESS | 無 | 白名單 agy＋gh（D118） |
+| Windows keychain CredReadW（BMad-Guide HANDOVER） | T0073 | ✅ DONE | 三條線 FAIL（quota 403，屬外掛協定） | `37648682`；剩餘由 T0074 接手（D120） |
+| Antigravity quota 403 研究 | T0074 | 🔄 派發 | 無 | 結論後開實作單 |
 | Release v0.6.27 | T0036 | ✅ DONE | 無 | run `38679801301`；release verified |
 | Release v0.6.26 | T0033 | ✅ DONE | 無 | run `38675818087`；release verified |
 
@@ -334,6 +336,8 @@ todo:
 - D116：使用者回報「v0.6.32 通過」→ BUG-016、BUG-018、BUG-019 CLOSED；使用者宣布收工。剩餘：BUG-017（OPEN）。
 - D117：受理 BMad-Guide 塔台 HANDOVER `_handover-2026-12-03-openusage-windows-keychain`（使用者在 BMad-Guide 端選方案 B：Windows `readGenericPassword` 用 `CredReadW`），建 DELEGATE 工單 T0073，回覆稿 ACKNOWLEDGED。更正前提：呼叫 keychain 讀取的外掛有 6 個（非 claude／copilot 兩個）；copilot 讀 `gh:github.com`，開放後可能順解 BUG-017，與「copilot 回歸無變化」衝突；D102 要求限定 target。target 範圍交使用者決定（U-1），未決前不派發。
 - D118：U-1：A → T0073 採只讀白名單（`gemini:antigravity`＋gh 的 target），併解 BUG-017（FIXING）；其他外掛 Windows 照舊 unsupported。自 D117 起詳細紀錄寫在 `_decision-log.md`。
+- D119：[提問] T0073 Q-1（BAT 通道 `q-ce111808-…`）升級給使用者 U-2 → 使用者選 A：同意暫停常駐 OpenUsage 做實機 smoke（不控滑鼠、:6736 API、設定備份還原、重啟）。`--answer` exit 0。
+- D120：T0073 回 PARTIAL（`37648682`）：host 白名單讀取、BUG-017、回歸、log PASS；Antigravity 三條線 FAIL（`retrieveUserQuota` 403 `SUBSCRIPTION_REQUIRED`，`loadCodeAssist` 無 tier／project、`UNSUPPORTED_CLIENT`）。判定屬外掛協定，不在 host 範圍 → T0073 收尾補記改 DONE、BUG-017 FIXED，開研究單 T0074（只讀＋≤12 次只記狀態碼的請求，禁止 onboard 等寫入端點）並 yolo 派發。
 
 ---
 
