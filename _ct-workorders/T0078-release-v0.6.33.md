@@ -3,14 +3,18 @@ schema_version: 1
 schema_kind: workorder
 id: T0078
 title: "Bump version and publish GitHub release v0.6.33"
-status: IN_PROGRESS
+status: DONE
 priority: High
 type: release
 plan_id: PLAN-008
 bug_id: null
 created_at: "2026-12-03T15:30:58+08:00"
-updated_at: "2026-12-03T16:10:32+08:00"
+updated_at: "2026-12-03T16:24:47+08:00"
 started_at: "2026-12-03T16:10:32+08:00"
+completed_at: "2026-12-03T16:24:47+08:00"
+commit: 5496fd688d1b3624ad18d78f5e35af3b13cf4149
+session_ids:
+  - "b42f29c7-d8b5-4b4c-97ae-0e79bda6a734"
 agent: default
 intervention_type: fire-and-forget
 worker_question_timeout: 30
@@ -62,7 +66,15 @@ PLAN-008 最後一步，流程同 T0063／T0071（含 push 前隱私掃描、只
 
 ### 完成狀態
 
-（push 前段落寫於 2026-12-03T16:11:37+08:00，含在 bump commit 內；完成狀態於收尾時補上）
+- **狀態**：DONE —— v0.6.33 已發行，驗證 Gate 全 PASS。「Landing check」到「步驟 3」寫於 push 前（2026-12-03T16:11:37+08:00），含在 bump commit 內；「步驟 4」之後寫於 2026-12-03T16:24:14+08:00。
+- **session_id**：b42f29c7-d8b5-4b4c-97ae-0e79bda6a734
+
+| 項目 | 值 |
+|---|---|
+| bump commit | `5496fd688d1b3624ad18d78f5e35af3b13cf4149`（`chore: bump version to 0.6.33`，版本四檔＋本工單） |
+| tag | `v0.6.33`（annotated，tag object `1eb3a59762b2f326a96b75c134446750e1c76bf1` → `5496fd68`） |
+| Publish run | `47064405104` success（job `144107589324`，08:12:12Z–08:23:31Z，11m19s） |
+| Release | https://github.com/gowerlin/openusage/releases/tag/v0.6.33 |
 
 ### Landing check
 
@@ -108,8 +120,88 @@ PASS。範圍：`git diff origin/main` 新增行（含工作區、排除 `*.png`
 | `bun run build` | PASS | exit 0（只有 chunk > 500 kB 既有警告與 node `DEP0205` 提示） |
 | `cargo test --locked` | PASS | VsDevCmd x64（`Visual Studio\18\Enterprise`）＋`LIBCLANG_PATH`＋`CI=false`：`176 passed; 0 failed` |
 
+### 步驟 4：commit／push／tag
+
+- 精準 `git add` 版本四檔＋本工單 → `git commit` `5496fd68`（開工後工作區沒有其他改動）。
+- Commit message 依 T0063 步驟 4 格式 `chore: bump version to 0.6.33`（同 T0054／T0063／T0071 先例，未加工單 id；開工 commit `a1066994` 有工單 id）。
+- `git push origin main`：`3ba3f197..5496fd68  main -> main`（fast-forward，含 T0073–T0077、塔台 commit 與開工 commit）。
+- `git tag -a v0.6.33 -m v0.6.33 5496fd68`；`git push origin v0.6.33`：`* [new tag] v0.6.33 -> v0.6.33`。**沒有**用 `--tags`／`--follow-tags`／`--mirror`、沒有 force-push、沒有動既有 tag／release。
+
+### 步驟 5：Publish workflow
+
+- `gh run list -R gowerlin/openusage --workflow publish.yml` → run `47064405104`（`v0.6.33`，push）。
+- `gh run watch -R gowerlin/openusage 47064405104 --exit-status` → exit 0；`actions/checkout@v7`、`Set up MSVC developer environment`、`Bundle plugins`、`Verify bundled plugins`、`Validate release tag`、`Validate app version matches tag`、`tauri-apps/tauri-action@v0.6.2`、`Verify updater assets uploaded` 全 ✓。
+- **Node 20 annotation：無**。`gh api repos/gowerlin/openusage/check-runs/144107589324/annotations` → `[]`；完整 log（2062 行）grep `node.js 20|node20|deprecat` → 2 筆，皆為 crate 名稱 `proc-macro-hack v0.5.20+deprecated`（Downloaded／Compiling），與 Node 無關。
+- `swatinem/rust-cache`：`No cache found.`（未命中，所以 11m19s；v0.6.32 命中時 3m54s）。
+
+### 步驟 6：release 驗證
+
+| 項目 | 結果 |
+|---|---|
+| draft／prerelease | `false`／`false`；publishedAt `2026-12-03T08:22:37Z`；target `5496fd68` |
+| assets（3） | `OpenUsage_0.6.33_x64-setup.exe`（5472987 bytes）、`.sig`（420）、`latest.json`（1276） |
+| `latest.json` | `"version": "0.6.33"`；`windows-x86_64` 與 `windows-x86_64-nsis` 的 `url` = `https://github.com/gowerlin/openusage/releases/download/v0.6.33/OpenUsage_0.6.33_x64-setup.exe`，都有 signature |
+| updater endpoint | `releases/latest/download/latest.json` → `"version": "0.6.33"`，URL 同上 |
+| Latest | `gh release list -R gowerlin/openusage`：`v0.6.33 Latest`；`v0.6.32`、`v0.6.31`、`v0.6.31-pre.1`（Pre-release）、`v0.6.30`、`v0.6.29`、`v0.6.27`、`v0.6.26`、`v0.6.25`、`v0.6.25-pre.1`、`v0.6.24` 不變 |
+| fork tag 比對 | `git ls-remote --tags origin` push 前（18 行）後 `diff`：只多 `refs/tags/v0.6.33`（`1eb3a597`）、`refs/tags/v0.6.33^{}`（`5496fd68`） |
+
+### 步驟 7：發行說明
+
+- 開工前 release body 為空（tauri-action 預設）。`gh release edit v0.6.33 -R gowerlin/openusage --notes-file <scratchpad>/release-notes-v0.6.33.md`。
+- `gh release view --json body` == 檔案（`true`）；`https://api.github.com/repos/gowerlin/openusage/releases/tags/v0.6.33` body == 檔案（`true`，1196 字元，正規化 CRLF），`draft=false`、`prerelease=false`；edit 後仍為 Latest。
+- 內容依據：工單〈發行重點說明〉；T0073（CredReadW 讀 `gemini:antigravity`、`gh:github.com:`）、T0075（hub UA、403 reason、記憶體換新、summary 兩池）、T0076（BUG-020）、T0077 實機結果；README 與 `docs/providers/antigravity.md`、`copilot.md` 的 diff。
+
+發行說明全文：
+
+```markdown
+本版重點：Windows 上可以看到 Antigravity 額度，Copilot 也能直接讀 gh CLI 的登入（PLAN-008）。
+
+### Windows 新功能
+- **Antigravity 額度**：用 agy 登入後，面板顯示 5 小時與每週額度（Gemini、Claude 各一組）與方案（例如 Google AI Pro）（T0073、T0075，[3764868](https://github.com/gowerlin/openusage/commit/376486827d5686a717958827c5c815fa6407e9d4)、[c6a9761](https://github.com/gowerlin/openusage/commit/c6a9761ab29807480181686c603c28fabdf1d813)）
+  - 權杖過期時自動在記憶體換新，不寫回 Windows 認證管理員；換新失敗才顯示登入訊息
+  - 訂閱不足等原因（403）會顯示明確的說明，不再誤顯示成「請登入」
+- **Copilot 用量**：讀 gh CLI 的登入（`gh auth login`，存在 Windows 認證管理員）即可顯示用量，不再顯示「Not logged in」（BUG-017 / T0073，[3764868](https://github.com/gowerlin/openusage/commit/376486827d5686a717958827c5c815fa6407e9d4)）
+
+### 隱私
+- 外掛請求的 log 遮蔽補上 Google project ID（`cloudaicompanionProject`），並補上 OAuth 權杖欄位的遮蔽測試（BUG-020 / T0076，[540e8af](https://github.com/gowerlin/openusage/commit/540e8afe8649df867e7b6cea82573993a35de271)）
+
+### 文件
+- README 與 Antigravity、Copilot 的 provider 文件補上 Windows 說明（T0073、T0075）
+
+### 已知限制
+- Windows 的 Antigravity 只支援 agy 登入；Antigravity IDE 的登入路徑在 Windows 仍不支援
+- 只讀 Windows 認證管理員中 agy 與 gh 兩組項目，其他 provider 的認證管理員項目不讀取
+
+**Full Changelog**: [v0.6.32...v0.6.33](https://github.com/gowerlin/openusage/compare/v0.6.32...v0.6.33)
+```
+
+### 驗證 Gate
+
+| Gate | 結果 | 證據 |
+|---|---|---|
+| Publish run 成功且無 Node 20 annotation | PASS | run `47064405104` success；check-run annotations 0 則；log 無 Node 20（`deprecat` 2 筆為 crate 名稱） |
+| release／assets／`latest.json` 0.6.33（指向 fork）／Latest | PASS | 非 draft／非 pre；3 assets；version `0.6.33`、URL 指向 `gowerlin/openusage`；`v0.6.33 Latest` |
+| fork 無非預期 tag | PASS | tag diff 只多 `v0.6.33` |
+| release body = API body | PASS | gh 與 API body 都等於發行說明檔 |
+
 ### 產出摘要
+
+- 版號 `0.6.32` → `0.6.33`（四檔），bump commit `5496fd68` 已 push 到 `origin/main`；單一 tag `v0.6.33` 已 push。
+- GitHub release v0.6.33（Latest）：NSIS installer、`.sig`、`latest.json`（updater 指向 fork），繁中發行說明已套用。
 
 ### 遭遇問題
 
+- 阻塞：無。偏離：無（commit message 依 T0063 指定格式，未加工單 id）。
+- 觀察 1：push 範圍內 T0073、T0074 的來源引用含本機路徑 `D:/ForgejoGit/@Gower_Labs/BMad-Guide/…`（資料夾名，不是權杖、email、帳號 ID 或 project ID，不在本單掃描條件內），已隨 main push。若塔台認為資料夾名也應遮蔽，需另開單處理（本單無權改歷史）。
+- 觀察 2：rust-cache 未命中，publish 11m19s（前版 3m54s）；不影響結果。
+- 沒有停使用者的 OpenUsage、沒有執行 installer、沒有改 registry、沒有碰剪貼簿、沒有控制滑鼠、沒有新截圖。
+- 收尾 commit（本段＋metadata）只在本機，**沒有 push**（塔台處理）。
+- 後續：BUG-017、BUG-020 已隨 v0.6.33 發行，是否由 `FIXED` 轉 `CLOSED` 由塔台決定。
+
+### 互動紀錄
+
+- 無（全程未向使用者或塔台提問；無塔台補充段落）。
+
 ### 回報時間
+
+- 2026-12-03T16:24:14+08:00
