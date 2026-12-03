@@ -3,13 +3,13 @@ schema_version: 1
 schema_kind: workorder
 id: T0062
 title: Windows smoke + NSIS for 0.6.31 candidate
-status: PARTIAL
+status: DONE
 priority: High
 type: verification
 bug_id: null
 plan_id: PLAN-006
 created_at: "2026-10-15T16:29:08+08:00"
-updated_at: "2026-10-15T17:46:00+08:00"
+updated_at: "2026-12-03T14:18:26+08:00"
 started_at: "2026-10-15T17:27:06+08:00"
 completed_at: "2026-10-15T17:46:00+08:00"
 commit: ee08bc26
@@ -164,3 +164,14 @@ WARN — C-0：frontmatter `repo` = absent，`basename(REPO_ROOT)` = `openusage`
 ### Commit
 
 `docs: windows smoke for 0.6.31 (T0062)`（hash 見 frontmatter `commit`）。只含回報區 + 截圖，未 push。
+
+---
+
+## 塔台收尾補記（2026-12-03，R-G003）
+
+- Worker 依停止條件回 PARTIAL 是對的：NSIS、移植項與 13 項回歸全 PASS，但 BUG-016 在放開前停頓 ≥150ms 時失效，且會截短可見面板（T0055 引入的回歸）。
+- 塔台當時裁示（D105）：先修再發，一併修 trace log 使用者名稱（BUG-018）。剩餘部分已由他單完成：
+  - 修正 → T0067（`4331f8de`），BUG-016／018 FIXED（D106）。
+  - 重新 smoke → T0068（`11b1b878`），BUG-016 矩陣 5 情境全 PASS（含本單兩個 FAIL 情境）、BUG-018 PASS、回歸全 PASS（D107）。
+  - 發行 → T0063 `v0.6.31`（D110）；BUG-016／018 於 `v0.6.32` 使用者實測後 CLOSED（D116）。
+- 本單不需再做，狀態改 `DONE`（當時漏改，2026-12-03 開工時發現）。

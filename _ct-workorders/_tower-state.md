@@ -4,7 +4,7 @@ summary_version: 1
 bat_contract: 2
 ct_version: "6.5.2"
 inbox_features: ["recommended", "dismiss", "multi", "menu"]
-updated_at: "2026-12-03T14:14:27+0800"
+updated_at: "2026-12-03T14:18:26+0800"
 session: "2026-12-03 14:10 塔台 session（CT v6.5.2）"
 next_ids:
   workorder: "T0074"
@@ -15,7 +15,6 @@ next_ids:
   action: "A-1"
 todo:
   - "T0073（含 BUG-017）收單後跨 session 通知 BMad-Guide · Tower，請對方把 HANDOVER 改 RESOLVED"
-  - "T0040／T0062 仍是 PARTIAL（已由後續工單完成），依 R-G003 補塔台收尾補記改 DONE"
   - "*archive：T0032–T0072 與已結 BUG／PLAN 已滿 7 天"
   - "觀察：ubuntu-latest 遷移 Ubuntu 26 對 CI 的影響"
 ---
@@ -34,7 +33,7 @@ todo:
 7. PLAN-006 DONE（v0.6.31）。待使用者安裝實測 BUG-016 / BUG-018。
 8. PLAN-007 DONE（v0.6.32），使用者實測通過；BUG-016/018/019 CLOSED。**本 session 收工（D116）**。
 9. 下次開工待辦：BUG-017（Copilot Windows gh token，需先研究 Credential Manager host API）；`ubuntu-latest` 10/19 遷移 Ubuntu 26（觀察）；`*archive`（T0032 起完成滿 7 天後，約 2026-10-22）。
-10. 2026-12-03 開工發現：T0040、T0062 frontmatter 仍為 `PARTIAL`（實際已由 T0042–T0044、T0067／T0068 完成），依 R-G003 待補塔台收尾補記改 `DONE`。
+10. ✅ 2026-12-03：T0040、T0062 依 R-G003 補〈塔台收尾補記〉，PARTIAL → DONE（剩餘已由 T0042–T0044、T0067／T0068 完成）。
 11. 2026-12-03 受理 BMad-Guide HANDOVER（Windows keychain CredReadW）→ T0073；U-1 選 A（白名單 agy＋gh，併解 BUG-017，D118）；回覆稿 `_reply-2026-12-03-openusage-windows-keychain.md`。收單後通知 BMad-Guide · Tower。
 
 ### 近期完成摘要
@@ -175,7 +174,7 @@ todo:
 | Upstream sync research | PLAN-004 / T0037 | ✅ DONE | 無 | 方案 A 已核准 |
 | Merge tauri-legacy + i18n | PLAN-004 / T0038 | ✅ DONE | 無 | 本機 main，未 push |
 | Devin Windows behavior | PLAN-004 / T0039 | ✅ DONE | 無 | 本機 main，未 push |
-| Windows smoke + NSIS 0.6.29 | PLAN-004 / T0040 | ⚠️ PARTIAL | Usage Trend FAIL（BUG-006） | 由 T0042–T0044 解決 |
+| Windows smoke + NSIS 0.6.29 | PLAN-004 / T0040 | ✅ DONE | 無 | 剩餘由 T0042–T0044 完成（R-G003 收尾 2026-12-03） |
 | ccusage runner Windows | BUG-006 / T0042 | ✅ DONE | 無 | BUG-006 FIXED |
 | Panel taskbar + blur hide | BUG-007/008 / T0043 | ✅ DONE | 無 | BUG-007/008 FIXED |
 | Windows path redaction | BUG-009 / T0045 | ✅ DONE | 無 | BUG-009 FIXED（剩餘併 T0046） |
@@ -199,7 +198,7 @@ todo:
 | Port: Copilot AI Credits | T0061 | ✅ DONE | 無 | Windows token → BUG-017 |
 | Grok credits single path | T0065 | ✅ DONE | 未實機（無憑證） | 上游 `5fcb4312`/`37f9a219` |
 | i18n + docs（Claude/Copilot/Grok/README） | T0066 | ✅ DONE | 無 | 實機「可用 1 次」 |
-| Windows smoke 0.6.31 | PLAN-006 / T0062 | ⚠️ PARTIAL | BUG-016 FAIL | 由 T0067/T0068 解決 |
+| Windows smoke 0.6.31 | PLAN-006 / T0062 | ✅ DONE | 無 | 剩餘由 T0067/T0068 完成（R-G003 收尾 2026-12-03） |
 | Refit on drag end + trace redact | BUG-016/018 / T0067 | ✅ DONE | 無 | BUG-016/018 FIXED |
 | Windows re-smoke 0.6.31 | PLAN-006 / T0068 | ✅ DONE | 無 | BUG-016 矩陣全 PASS |
 | CI 驗證 pre-release | PLAN-006 / T0064 | ✅ DONE | 無 | `v0.6.31-pre.1` pre-release |
@@ -209,7 +208,7 @@ todo:
 | Tray left-click only | BUG-019 / T0072 | ✅ DONE | 無 | BUG-019 FIXED |
 | Windows smoke 0.6.32 | PLAN-007 / T0070 | ✅ DONE | 無 | 全 PASS |
 | Release v0.6.32 | PLAN-007 / T0071 | ✅ DONE | 無 | run `38729631935`；Latest |
-| Windows keychain CredReadW（BMad-Guide HANDOVER） | T0073 | 🔄 派發 | 無 | 白名單 agy＋gh（D118） |
+| Windows keychain CredReadW（BMad-Guide HANDOVER） | T0073 | 🔄 IN_PROGRESS | 無 | 白名單 agy＋gh（D118） |
 | Release v0.6.27 | T0036 | ✅ DONE | 無 | run `38679801301`；release verified |
 | Release v0.6.26 | T0033 | ✅ DONE | 無 | run `38675818087`；release verified |
 

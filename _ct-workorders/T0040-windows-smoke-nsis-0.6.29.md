@@ -3,13 +3,13 @@ schema_version: 1
 schema_kind: workorder
 id: T0040
 title: Windows runtime smoke + local NSIS package for 0.6.29
-status: PARTIAL
+status: DONE
 priority: High
 type: verification
 plan_id: PLAN-004
 bug_id: null
 created_at: "2026-10-15T12:39:32+08:00"
-updated_at: "2026-10-15T13:07:38+08:00"
+updated_at: "2026-12-03T14:18:26+08:00"
 started_at: "2026-10-15T12:53:28+08:00"
 completed_at: "2026-10-15T13:07:38+08:00"
 commit: 26d9d2c3
@@ -151,3 +151,14 @@ PARTIAL — NSIS PASS；smoke 只有 1 項沒過：**Usage Trend 在 Windows 不
 ### Commit
 
 - 見 frontmatter `commit`（只含回報區 + 截圖，未 push）。
+
+---
+
+## 塔台收尾補記（2026-12-03，R-G003）
+
+- Worker 依停止條件回 PARTIAL 是對的：唯一 FAIL 是 Usage Trend 在 Windows 不渲染（BUG-006，v0.6.27 起既有）。
+- 塔台當時裁示（D074）：先修再發。剩餘部分已由他單完成：
+  - BUG-006 → T0042（`1a439dcc`）；同輪另修 BUG-007／008（T0043）、BUG-009～012（T0045–T0049）。
+  - 重新 smoke → T0044（`73337e38`），installer 內容 smoke 26 項全 PASS（D083）。
+  - 發行 → T0041 `v0.6.29`（D084）；BUG-006～012 於 `v0.6.30` 使用者實測後 CLOSED（D092）。
+- 本單不需再做，狀態改 `DONE`（當時漏改，2026-12-03 開工時發現）。
